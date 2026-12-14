@@ -1,0 +1,21 @@
+[
+  {"tool":"activecampaign","url":"https://www.activecampaign.com/pricing","known":["$15"],"mode":"auto","currency":"USD","interactions":[]},
+  {"tool":"ahrefs","url":"https://ahrefs.com/pricing","known":["$29","$129","€27","€119"],"mode":"auto","currency":"EUR","interactions":[]},
+  {"tool":"beehiiv","url":"https://www.beehiiv.com/pricing","known":["$59","$49"],"mode":"auto","currency":"USD","interactions":["monthly toggle"]},
+  {"tool":"bluehost","url":"https://www.bluehost.com/web-hosting","known":["$4.99","$3.99","$13.79","$11.49"],"mode":"manual","currency":null,"interactions":[]},
+  {"tool":"brevo","url":"https://www.brevo.com/pricing.md","known":["$9","$17"],"mode":"auto","currency":"USD","interactions":[]},
+  {"tool":"framer","url":"https://www.framer.com/pricing","known":["$10"],"mode":"auto","currency":"EUR","interactions":["monthly toggle"]},
+  {"tool":"hostinger","url":"https://www.hostinger.com/pricing","known":["$2.99","$10.99"],"mode":"auto","currency":"USD","interactions":[]},
+  {"tool":"jasper","url":"https://www.jasper.ai/pricing","known":["$69","$59"],"mode":"auto","currency":"USD","interactions":[]},
+  {"tool":"kit","url":"https://kit.com/pricing","known":["$39","$390","$33"],"mode":"auto","currency":"USD","interactions":["monthly toggle"]},
+  {"tool":"mailchimp","url":"https://mailchimp.com/pricing/marketing/?currency=USD","known":["$13","$26.50"],"mode":"auto","currency":"USD","interactions":["contact tier"]},
+  {"tool":"mailerlite","url":"https://www.mailerlite.com/pricing","known":["$12","$10.80"],"mode":"auto","currency":"USD","interactions":[]},
+  {"tool":"se-ranking","url":"https://seranking.com/subscription.html","known":["€109","€87.20"],"mode":"auto","currency":"EUR","interactions":[]},
+  {"tool":"semrush","url":"https://www.semrush.com/prices/","known":["$139.95","€134","€112.52"],"mode":"auto","currency":"EUR","interactions":[]},
+  {"tool":"siteground","url":"https://www.siteground.com/web-hosting.htm","known":["€2.99","€15.99"],"mode":"auto","currency":"EUR","interactions":[]},
+  {"tool":"squarespace","url":"https://www.squarespace.com/pricing","known":["$12","€11"],"mode":"manual","currency":"EUR","interactions":["monthly toggle"]},
+  {"tool":"substack","url":"https://substack.com/going-paid","known":["90%"],"mode":"auto","currency":"%","interactions":[]},
+  {"tool":"surfer","url":"https://surfer.ai/pricing","known":["€49"],"mode":"auto","currency":"EUR","interactions":[]},
+  {"tool":"systeme-io","url":"https://systeme.io/pricing","known":["$17","$170"],"mode":"auto","currency":"USD","interactions":["yearly toggle"]},
+  {"tool":"wix","url":"https://www.wix.com/plans","known":["$17","€14"],"mode":"auto","currency":"USD","interactions":[]}
+]

@@ -1,0 +1,6 @@
+node_modules/
+# page snapshots are copies of vendor pages: never publish them
+data/
+.env
+.env.*
+!.env.example
