@@ -14,6 +14,8 @@ Price monitoring for [testthestack.com](https://testthestack.com), a site with h
 
 Why the billing view matters: a page can show "$33/mo" under yearly billing while the monthly price is $39. Both are real prices on the page, so a quote alone is not enough.
 
+Why a person checks the baseline: the first reading of Semrush passed every automatic check and was still wrong. Its yearly view says "instead of €134 monthly", but the monthly view shows €134.21. The quote was real; the page itself had dropped the cents. A person comparing prices found it, and monthly prices are now read only from the monthly view.
+
 ```
 cp .env.example .env         # then fill it in
 docker compose up -d --wait

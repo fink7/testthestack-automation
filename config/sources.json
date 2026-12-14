@@ -166,19 +166,20 @@
   {
     "tool": "semrush",
     "url": "https://www.semrush.com/prices/",
-    "known": ["$139.95","€134","€112.52"],
+    "known": ["$139.95","€134.21","€112.52"],
     "mode": "auto",
     "currency": "EUR",
+    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
     "section": {"start":"SEO + AI Search","end":"Free."},
     "watch": [
-      {"key":"seo-monthly","plan":"SEO","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
-      {"key":"seo-yearly","plan":"SEO","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"},
-      {"key":"starter-monthly","plan":"Starter","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
-      {"key":"starter-yearly","plan":"Starter","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"},
-      {"key":"pro-plus-monthly","plan":"Pro+","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
-      {"key":"pro-plus-yearly","plan":"Pro+","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"},
-      {"key":"advanced-monthly","plan":"Advanced","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
-      {"key":"advanced-yearly","plan":"Advanced","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"}
+      {"key":"seo-monthly","plan":"SEO","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"seo-yearly","plan":"SEO","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"},
+      {"key":"starter-monthly","plan":"Starter","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"starter-yearly","plan":"Starter","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"},
+      {"key":"pro-plus-monthly","plan":"Pro+","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"pro-plus-yearly","plan":"Pro+","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"},
+      {"key":"advanced-monthly","plan":"Advanced","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"advanced-yearly","plan":"Advanced","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"}
     ]
   },
   {
