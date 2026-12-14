@@ -1,4 +1,4 @@
-const SYMBOL: Record<string, string> = { USD: '(?:US)?\\$', EUR: '(?:€|EUR)' };
+const SYMBOL: Record<string, string> = { USD: '(?:US)?\\$', EUR: '(?:€|EUR)', '%': '%' };
 
 export const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
 

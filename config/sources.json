@@ -1,83 +1,255 @@
 [
-  {"tool":"activecampaign","url":"https://www.activecampaign.com/pricing","known":["$15"],"mode":"auto","currency":"USD","interactions":[]},
-  {"tool":"ahrefs","url":"https://ahrefs.com/pricing","known":["$29","$129","€27","€119"],"mode":"auto","currency":"EUR","interactions":[]},
-  {"tool":"beehiiv","url":"https://www.beehiiv.com/pricing","known":["$59","$49"],"mode":"auto","currency":"USD","interactions":["monthly toggle"]},
-  {"tool":"bluehost","url":"https://www.bluehost.com/web-hosting","known":["$4.99","$3.99","$13.79","$11.49"],"mode":"manual","currency":null,"interactions":[]},
-  {"tool":"brevo","url":"https://www.brevo.com/pricing.md","known":["$9","$17"],"mode":"auto","currency":"USD","interactions":[]},
-  {"tool":"framer","url":"https://www.framer.com/pricing","known":["$10"],"mode":"auto","currency":"EUR","interactions":["monthly toggle"]},
-  {"tool":"hostinger","url":"https://www.hostinger.com/pricing","known":["$2.99","$10.99"],"mode":"auto","currency":"USD","interactions":[]},
-  {"tool":"jasper","url":"https://www.jasper.ai/pricing","known":["$69","$59"],"mode":"auto","currency":"USD","interactions":[]},
+  {
+    "tool": "activecampaign",
+    "url": "https://www.activecampaign.com/pricing",
+    "known": ["$15"],
+    "mode": "auto",
+    "currency": "USD",
+    "section": {"start":"Choose your marketing plan","end":"Compare every feature"},
+    "watch": [
+      {"key":"starter-1000-yearly","plan":"Starter","tier":"1,000 contacts","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed yearly"}
+    ]
+  },
+  {
+    "tool": "ahrefs",
+    "url": "https://ahrefs.com/pricing",
+    "known": ["$29","$129","€27","€119"],
+    "mode": "auto",
+    "currency": "EUR",
+    "section": {"start":"Plans & pricing","end":"Brand Radar AI"},
+    "watch": [
+      {"key":"lite-monthly","plan":"Lite","tier":"base plan","billing":"monthly","unit":"per month"},
+      {"key":"starter-monthly","plan":"Starter","tier":"base plan","billing":"monthly","unit":"per month"}
+    ]
+  },
+  {
+    "tool": "beehiiv",
+    "url": "https://www.beehiiv.com/pricing",
+    "known": ["$59","$49"],
+    "mode": "auto",
+    "currency": "USD",
+    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
+    "section": {"start":"Pricing for","end":"Enterprise"},
+    "watch": [
+      {"key":"lite-1000-monthly","plan":"Lite","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"monthly billing","mustSay":"monthly billing"},
+      {"key":"lite-1000-yearly","plan":"Lite","tier":"1,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"yearly billing"},
+      {"key":"pro-1000-monthly","plan":"Pro","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"monthly billing","mustSay":"monthly billing"},
+      {"key":"pro-1000-yearly","plan":"Pro","tier":"1,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"yearly billing"}
+    ]
+  },
+  {
+    "tool": "bluehost",
+    "url": "https://www.bluehost.com/web-hosting",
+    "known": ["$4.99","$3.99","$13.79","$11.49"],
+    "mode": "manual",
+    "currency": null
+  },
+  {
+    "tool": "brevo",
+    "url": "https://www.brevo.com/pricing.md",
+    "known": ["$9","$17"],
+    "mode": "auto",
+    "currency": "USD",
+    "section": {"start":"### USD","end":"### EUR"},
+    "watch": [
+      {"key":"starter-monthly","plan":"Starter","tier":"base price","billing":"monthly","unit":"per month"},
+      {"key":"starter-yearly","plan":"Starter","tier":"base price","billing":"yearly","unit":"total per year"},
+      {"key":"standard-monthly","plan":"Standard","tier":"base price","billing":"monthly","unit":"per month"},
+      {"key":"standard-yearly","plan":"Standard","tier":"base price","billing":"yearly","unit":"total per year"},
+      {"key":"professional-monthly","plan":"Professional","tier":"base price","billing":"monthly","unit":"per month"},
+      {"key":"professional-yearly","plan":"Professional","tier":"base price","billing":"yearly","unit":"total per year"}
+    ]
+  },
+  {
+    "tool": "framer",
+    "url": "https://www.framer.com/pricing",
+    "known": ["$10"],
+    "mode": "auto",
+    "currency": "EUR",
+    "section": {"start":"Start free, then scale your site","end":"Enterprise"},
+    "watch": [
+      {"key":"basic-yearly","plan":"Basic","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"},
+      {"key":"pro-yearly","plan":"Pro","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"}
+    ]
+  },
+  {
+    "tool": "hostinger",
+    "url": "https://www.hostinger.com/pricing",
+    "known": ["$2.99","$10.99"],
+    "mode": "auto",
+    "currency": "USD",
+    "section": {"start":"48 months plan","end":"Compare plans"},
+    "watch": [
+      {"key":"premium-48m","plan":"Premium","tier":"48-month first term","billing":"48 months paid up front","unit":"per month"},
+      {"key":"unlimited-48m","plan":"Unlimited","tier":"48-month first term","billing":"48 months paid up front","unit":"per month"},
+      {"key":"pro-48m","plan":"Pro","tier":"48-month first term","billing":"48 months paid up front","unit":"per month"}
+    ]
+  },
+  {
+    "tool": "jasper",
+    "url": "https://www.jasper.ai/pricing",
+    "known": ["$69","$59"],
+    "mode": "auto",
+    "currency": "USD",
+    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
+    "section": {"start":"Monthly","end":"Business"},
+    "watch": [
+      {"key":"pro-monthly","plan":"Pro","tier":"1 seat","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"pro-yearly","plan":"Pro","tier":"1 seat","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing"}
+    ]
+  },
   {
     "tool": "kit",
     "url": "https://kit.com/pricing",
-    "known": [
-      "$39",
-      "$390",
-      "$33"
-    ],
+    "known": ["$39","$390","$33"],
     "mode": "auto",
     "currency": "USD",
-    "interactions": [
-      "monthly toggle"
-    ],
-    "views": [
-      {
-        "name": "yearly billing"
-      },
-      {
-        "name": "monthly billing",
-        "click": "Monthly"
-      }
-    ],
-    "section": {
-      "start": "Pricing and plans",
-      "end": "See all features and compare plans"
-    },
+    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
+    "section": {"start":"Pricing and plans","end":"See all features and compare plans"},
     "watch": [
-      {
-        "key": "creator-1000-monthly",
-        "plan": "Creator",
-        "tier": "1,000 email subscribers",
-        "billing": "monthly",
-        "unit": "per month",
-        "view": "monthly billing"
-      },
-      {
-        "key": "creator-1000-yearly",
-        "plan": "Creator",
-        "tier": "1,000 email subscribers",
-        "billing": "yearly",
-        "unit": "total per year",
-        "view": "yearly billing",
-        "mustSay": "billed annually"
-      },
-      {
-        "key": "pro-1000-monthly",
-        "plan": "Pro",
-        "tier": "1,000 email subscribers",
-        "billing": "monthly",
-        "unit": "per month",
-        "view": "monthly billing"
-      },
-      {
-        "key": "pro-1000-yearly",
-        "plan": "Pro",
-        "tier": "1,000 email subscribers",
-        "billing": "yearly",
-        "unit": "total per year",
-        "view": "yearly billing",
-        "mustSay": "billed annually"
-      }
+      {"key":"creator-1000-monthly","plan":"Creator","tier":"1,000 email subscribers","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"creator-1000-yearly","plan":"Creator","tier":"1,000 email subscribers","billing":"yearly","unit":"total per year","view":"yearly billing","mustSay":"billed annually"},
+      {"key":"pro-1000-monthly","plan":"Pro","tier":"1,000 email subscribers","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"pro-1000-yearly","plan":"Pro","tier":"1,000 email subscribers","billing":"yearly","unit":"total per year","view":"yearly billing","mustSay":"billed annually"}
     ]
   },
-  {"tool":"mailchimp","url":"https://mailchimp.com/pricing/marketing/?currency=USD","known":["$13","$26.50"],"mode":"auto","currency":"USD","interactions":["contact tier"]},
-  {"tool":"mailerlite","url":"https://www.mailerlite.com/pricing","known":["$12","$10.80"],"mode":"auto","currency":"USD","interactions":[]},
-  {"tool":"se-ranking","url":"https://seranking.com/subscription.html","known":["€109","€87.20"],"mode":"auto","currency":"EUR","interactions":[]},
-  {"tool":"semrush","url":"https://www.semrush.com/prices/","known":["$139.95","€134","€112.52"],"mode":"auto","currency":"EUR","interactions":[]},
-  {"tool":"siteground","url":"https://www.siteground.com/web-hosting.htm","known":["€2.99","€15.99"],"mode":"auto","currency":"EUR","interactions":[]},
-  {"tool":"squarespace","url":"https://www.squarespace.com/pricing","known":["$12","€11"],"mode":"manual","currency":"EUR","interactions":["monthly toggle"]},
-  {"tool":"substack","url":"https://substack.com/going-paid","known":["90%"],"mode":"auto","currency":"%","interactions":[]},
-  {"tool":"surfer","url":"https://surfer.ai/pricing","known":["€49"],"mode":"auto","currency":"EUR","interactions":[]},
-  {"tool":"systeme-io","url":"https://systeme.io/pricing","known":["$17","$170"],"mode":"auto","currency":"USD","interactions":["yearly toggle"]},
-  {"tool":"wix","url":"https://www.wix.com/plans","known":["$17","€14"],"mode":"auto","currency":"USD","interactions":[]}
+  {
+    "tool": "mailchimp",
+    "url": "https://mailchimp.com/pricing/marketing/?currency=USD",
+    "known": ["$13","$26.50"],
+    "mode": "auto",
+    "currency": "USD",
+    "views": [{"name":"0-500 contacts"},{"name":"501-1,500 contacts","select":"501-1,500"}],
+    "section": {"start":"Customize plans & offers","end":"Key Plan Features"},
+    "watch": [
+      {"key":"essentials-500","plan":"Essentials","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
+      {"key":"standard-500","plan":"Standard","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
+      {"key":"premium-500","plan":"Premium","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
+      {"key":"essentials-1500","plan":"Essentials","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"},
+      {"key":"standard-1500","plan":"Standard","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"}
+    ]
+  },
+  {
+    "tool": "mailerlite",
+    "url": "https://www.mailerlite.com/pricing",
+    "known": ["$12","$10.80"],
+    "mode": "auto",
+    "currency": "USD",
+    "views": [{"name":"500 subscribers"},{"name":"1,000 subscribers","fill":{"label":"Number of subscribers","value":"1000"}}],
+    "section": {"start":"How many subscribers do you have?","end":"This is your launchpad!"},
+    "watch": [
+      {"key":"comfort-500-monthly","plan":"Comfort","tier":"500 subscribers","billing":"monthly","unit":"per month","view":"500 subscribers","mustSay":"500 subscribers"},
+      {"key":"comfort-500-yearly","plan":"Comfort","tier":"500 subscribers","billing":"yearly","unit":"total per year","view":"500 subscribers","mustSay":"500 subscribers"},
+      {"key":"power-500-monthly","plan":"Power","tier":"500 subscribers","billing":"monthly","unit":"per month","view":"500 subscribers","mustSay":"500 subscribers"},
+      {"key":"power-500-yearly","plan":"Power","tier":"500 subscribers","billing":"yearly","unit":"total per year","view":"500 subscribers","mustSay":"500 subscribers"},
+      {"key":"comfort-1000-monthly","plan":"Comfort","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
+      {"key":"comfort-1000-yearly","plan":"Comfort","tier":"1,000 subscribers","billing":"yearly","unit":"total per year","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
+      {"key":"power-1000-monthly","plan":"Power","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
+      {"key":"power-1000-yearly","plan":"Power","tier":"1,000 subscribers","billing":"yearly","unit":"total per year","view":"1,000 subscribers","mustSay":"1,000 subscribers"}
+    ]
+  },
+  {
+    "tool": "se-ranking",
+    "url": "https://seranking.com/subscription.html",
+    "known": ["€109","€87.20"],
+    "mode": "auto",
+    "currency": "EUR",
+    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
+    "section": {"start":"SEO data your team can act on. Pick the depth you need.","end":"Enterprise"},
+    "watch": [
+      {"key":"core-monthly","plan":"Core","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"core-yearly","plan":"Core","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing"},
+      {"key":"growth-monthly","plan":"Growth","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"growth-yearly","plan":"Growth","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing"}
+    ]
+  },
+  {
+    "tool": "semrush",
+    "url": "https://www.semrush.com/prices/",
+    "known": ["$139.95","€134","€112.52"],
+    "mode": "auto",
+    "currency": "EUR",
+    "section": {"start":"SEO + AI Search","end":"Free."},
+    "watch": [
+      {"key":"seo-monthly","plan":"SEO","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
+      {"key":"seo-yearly","plan":"SEO","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"},
+      {"key":"starter-monthly","plan":"Starter","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
+      {"key":"starter-yearly","plan":"Starter","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"},
+      {"key":"pro-plus-monthly","plan":"Pro+","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
+      {"key":"pro-plus-yearly","plan":"Pro+","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"},
+      {"key":"advanced-monthly","plan":"Advanced","tier":"base plan","billing":"monthly","unit":"per month","mustSay":"instead of"},
+      {"key":"advanced-yearly","plan":"Advanced","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed annually"}
+    ]
+  },
+  {
+    "tool": "siteground",
+    "url": "https://www.siteground.com/web-hosting.htm",
+    "known": ["€2.99","€15.99"],
+    "mode": "auto",
+    "currency": "EUR",
+    "section": {"start":"StartUp","end":"Features included"},
+    "watch": [
+      {"key":"startup-12m","plan":"StartUp","tier":"12-month first term","billing":"12 months paid up front","unit":"per month"}
+    ]
+  },
+  {
+    "tool": "squarespace",
+    "url": "https://www.squarespace.com/pricing",
+    "known": ["$12","€11"],
+    "mode": "manual",
+    "currency": "EUR"
+  },
+  {
+    "tool": "substack",
+    "url": "https://substack.com/going-paid",
+    "known": ["90%"],
+    "mode": "auto",
+    "currency": "%",
+    "section": {"start":"Get started","end":"Get paid directly by your subscribers."},
+    "watch": [
+      {"key":"writer-share","plan":"Writers","tier":"any","billing":"share of subscription revenue","unit":"percent of revenue the writer keeps"}
+    ]
+  },
+  {
+    "tool": "surfer",
+    "url": "https://surfer.ai/pricing",
+    "known": ["€49"],
+    "mode": "auto",
+    "currency": "EUR",
+    "section": {"start":"Discovery","end":"Enterprise"},
+    "watch": [
+      {"key":"discovery-yearly","plan":"Discovery","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","mustSay":"billed yearly"}
+    ]
+  },
+  {
+    "tool": "systeme-io",
+    "url": "https://systeme.io/pricing",
+    "known": ["$17","$170"],
+    "mode": "auto",
+    "currency": "USD",
+    "views": [{"name":"monthly billing"},{"name":"yearly billing","clickSelector":".price-period-switch"}],
+    "section": {"start":"Choose your plan","end":"Compare plans & features"},
+    "watch": [
+      {"key":"startup-monthly","plan":"Startup","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"startup-yearly","plan":"Startup","tier":"base plan","billing":"yearly","unit":"total per year","view":"yearly billing"},
+      {"key":"webinar-monthly","plan":"Webinar","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"webinar-yearly","plan":"Webinar","tier":"base plan","billing":"yearly","unit":"total per year","view":"yearly billing"},
+      {"key":"unlimited-monthly","plan":"Unlimited","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"unlimited-yearly","plan":"Unlimited","tier":"base plan","billing":"yearly","unit":"total per year","view":"yearly billing"}
+    ]
+  },
+  {
+    "tool": "wix",
+    "url": "https://www.wix.com/plans",
+    "known": ["$17","€14"],
+    "mode": "auto",
+    "currency": "USD",
+    "section": {"start":"All plans include:","end":"Get a strong foundation with every plan"},
+    "watch": [
+      {"key":"light-yearly","plan":"Light","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"},
+      {"key":"core-yearly","plan":"Core","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"},
+      {"key":"business-yearly","plan":"Business","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"},
+      {"key":"business-elite-yearly","plan":"Business Elite","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"}
+    ]
+  }
 ]

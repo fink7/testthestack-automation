@@ -18,7 +18,7 @@ const schemaFor = (watch: Watch[]) =>
         key: z.enum(watch.map((w) => w.key) as [string, ...string[]]),
         status: z.enum(['found', 'not_found']),
         amount: z.number().nullable(),
-        currency: z.enum(['USD', 'EUR']).nullable(),
+        currency: z.enum(['USD', 'EUR', '%']).nullable(),
         quote: z.string().nullable(),
         is_promo: z.boolean(),
         renewal_amount: z.number().nullable(),

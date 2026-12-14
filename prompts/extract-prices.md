@@ -10,7 +10,7 @@ Rules:
 2. `amount` is the number in the unit the list asks for. If the list asks for the yearly total and the page shows both "$33/mo" and "$390 billed annually", the answer is 390.
 3. If an entry names a `view`, take the price and the quote from that view only. If it has `mustSay`, the quote must include those words.
 4. `quote` is copied character for character from one continuous part of the page text, within one view. It must start at or before the plan's name and end after the amount, so that it proves which plan the price belongs to. Line breaks may be replaced with spaces. Do not shorten it with "...". Keep it as short as these rules allow.
-5. `currency` is the currency the page shows: USD or EUR.
+5. `currency` is the currency the page shows: USD or EUR. If the list asks for a percentage, use `%`.
 6. `is_promo` is true only if the page presents the amount as a temporary or first-term discount. A permanent saving for paying yearly is not a promotion.
 7. `renewal_amount` is the price after the promotion or first term, in the same unit as `amount`, only if the page states it. Otherwise null. `renewal_quote` is the continuous piece of page text that states it, or null.
 

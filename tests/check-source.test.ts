@@ -43,6 +43,17 @@ const fakeClaude: Extractor = async (_source, text) => {
 
 const check = (today: string, over: Partial<Deps> = {}) =>
   checkSource(source, { db, read: (s) => readPage(browser, s), extract: fakeClaude, today, ...over });
+const switchable = (onclick: string) =>
+  `<h1>Plans</h1><button onclick="${onclick}">Monthly</button><p>Starter</p><p id="p">$20/mo</p><p>Questions</p>`;
+
+test('a billing switch that changes nothing is an error, not a price', async () => {
+  const s: Source = { ...source, views: [{ name: 'yearly' }, { name: 'monthly', click: 'Monthly' }] };
+  html = switchable("p.textContent='$25/mo'");
+  assert.match(await readPage(browser, s), /VIEW: yearly[\s\S]*\$20\/mo[\s\S]*VIEW: monthly[\s\S]*\$25\/mo/);
+  html = switchable('');
+  await assert.rejects(readPage(browser, s), /changed nothing/);
+});
+
 const count = async (table: string) => Number((await db.query(`SELECT count(*) FROM ${table}`)).rows[0].count);
 
 before(async () => {
@@ -58,7 +69,7 @@ before(async () => {
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   source = {
     tool: 'fake', url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/pricing`, known: [], mode: 'auto', currency: 'USD',
-    interactions: [], section: { start: 'Plans', end: 'Questions' }, waitMs: 0,
+    section: { start: 'Plans', end: 'Questions' }, waitMs: 0,
     watch: [{ key: 'starter', plan: 'Starter', tier: 'any', billing: 'monthly', unit: 'per month' }],
   };
 });

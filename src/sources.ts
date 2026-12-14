@@ -6,13 +6,26 @@ export interface Watch {
   /** Plan name as written on the page. The evidence quote must contain it. */
   plan: string;
   tier: string;
-  billing: 'monthly' | 'yearly' | 'one-time';
+  billing: string;
   /** What the amount means, e.g. "per month" or "total per year". */
   unit: string;
   /** View the evidence must come from. Kit shows "$33/mo" under yearly billing, which is not the monthly price. */
   view?: string;
   /** Words the evidence quote must contain, e.g. "billed annually" for a yearly total. */
   mustSay?: string;
+}
+
+/** One state of the page. The actions are done in this order, on top of the state the previous view left. */
+export interface View {
+  name: string;
+  /** Exact text of a control to press. */
+  click?: string;
+  /** Exact text of an option to choose in a drop-down list. */
+  select?: string;
+  /** CSS selector of a control that has no text of its own, such as a switch. */
+  clickSelector?: string;
+  /** A labelled field to type into. */
+  fill?: { label: string; value: string };
 }
 
 export interface Source {
@@ -24,10 +37,7 @@ export interface Source {
   mode: 'auto' | 'manual';
   /** Currency the page shows to us in Europe. Never converted. */
   currency: string | null;
-  /** Clicks needed to reach every price the articles quote. */
-  interactions: string[];
-  /** States of the page to read, in order. `click` is the exact text of the control to press first. */
-  views?: { name: string; click?: string }[];
+  views?: View[];
   /** Lines between which the prices are. Everything else (banners, menus, testimonials) is ignored. */
   section?: { start: string; end: string };
   watch?: Watch[];

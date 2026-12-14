@@ -2,11 +2,11 @@
 
 Price monitoring for [testthestack.com](https://testthestack.com), a site with hands-on tests of tools for starting a website or newsletter. The goal: read official pricing pages every day, propose a fix when a published price goes out of date, and change nothing without human approval.
 
-**Status:** phase 1 (reading and comparison) in progress – the pipeline is tested with a stand-in for Claude; the first run with the real API is next. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+**Status:** phase 1 (reading and comparison) in progress – the first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. Every price is compared with the live page by a person before it becomes the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
 
 ## How a check works
 
-1. Playwright reads the pricing section in every billing view. A bot check, an HTTP error or a changed layout is reported as "needs review", never as "no change".
+1. Playwright reads the pricing section in every billing view. A bot check, an HTTP error, a changed layout or a billing switch that changes nothing is reported as "needs review", never as "no change".
 2. If the text is the same as last time, the stored reading is reused and Claude is not called.
 3. Otherwise Claude finds the watched prices and returns JSON with a word-for-word quote for each one. It has no tools and cannot do anything else.
 4. Plain code checks the evidence: the quote must be on the page, in the right billing view, name the plan and contain that exact amount.
