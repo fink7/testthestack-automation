@@ -8,8 +8,12 @@ import type { Source, Watch } from './sources.ts';
 
 export const MODEL = 'claude-opus-5-5';
 const EFFORT = 'medium';
-/** USD per million tokens for MODEL. */
-const RATE = { input: 4, output: 20 };
+/** USD per million tokens, from the official price list (prompts up to 100K tokens). */
+const RATES: Record<string, { input: number; output: number }> = {
+  'claude-opus-5-5': { input: 4, output: 20 },
+  'claude-sonnet-5-5': { input: 2, output: 10 },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+};
 
 const schemaFor = (watch: Watch[]) =>
   z.object({
@@ -52,18 +56,20 @@ const prompt = await readFile(new URL('../prompts/extract-prices.md', import.met
 export const configHash = (source: Source) =>
   sha256(JSON.stringify([prompt, MODEL, EFFORT, source.watch, z.toJSONSchema(schemaFor(source.watch ?? []))]));
 
-export const extractWithClaude: Extractor = async (source, text) => {
+export const extractorFor = (model: string): Extractor => async (source, text) => {
+  const rate = RATES[model];
+  if (!rate) throw new Error(`No price list entry for ${model}`);
   const watch = source.watch ?? [];
   const started = Date.now();
   // No fallback model on purpose: a refusal goes to a person, and every stored reading comes from the same model.
   const response = await new Anthropic().messages.parse({
-    model: MODEL,
+    model,
     max_tokens: 16_000,
     thinking: { type: 'adaptive' },
     system: prompt,
     messages: [{
       role: 'user',
-      content: `Prices to look for:\n${JSON.stringify(watch, null, 2)}\n\n<page_text>\n${text}\n</page_text>`,
+      content: `Prices to look for:\n${JSON.stringify(watch.map(({ viewMustNotSay: _, ...w }) => w), null, 2)}\n\n<page_text>\n${text}\n</page_text>`,
     }],
     output_config: { effort: EFFORT, format: zodOutputFormat(schemaFor(watch)) },
   });
@@ -71,12 +77,14 @@ export const extractWithClaude: Extractor = async (source, text) => {
   return {
     prices: response.stop_reason === 'end_turn' ? (response.parsed_output?.prices ?? null) : null,
     call: {
-      model: MODEL,
+      model,
       inputTokens: input_tokens,
       outputTokens: output_tokens,
-      costUsd: (input_tokens * RATE.input + output_tokens * RATE.output) / 1e6,
+      costUsd: (input_tokens * rate.input + output_tokens * rate.output) / 1e6,
       durationMs: Date.now() - started,
       stopReason: response.stop_reason,
     },
   };
 };
+
+export const extractWithClaude = extractorFor(MODEL);

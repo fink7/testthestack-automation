@@ -12,7 +12,11 @@
     "probe": "node src/probe.ts",
     "compare": "node src/compare-runs.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --env-file-if-exists=.env --test \"tests/*.test.ts\""
+    "test": "node --env-file-if-exists=.env --test \"tests/*.test.ts\"",
+    "eval:build": "node --env-file=.env src/eval-build.ts",
+    "eval:run": "node --env-file=.env src/eval-run.ts",
+    "eval:score": ".venv\\Scripts\\python evals/score.py",
+    "eval:test": ".venv\\Scripts\\python -m pytest -q evals"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

@@ -15,7 +15,7 @@ export function verify(watch: Watch[], prices: RawPrice[], pageText: string): Re
   // Each view is searched on its own, so a quote cannot be stitched together from two of them.
   const views = [...pageText.matchAll(/^=== VIEW: (.*) ===\n([\s\S]*?)(?=\n\n=== VIEW: |$(?![\s\S]))/gm)].map((m) => ({ name: m[1], text: normalize(m[2]!) }));
 
-  return watch.map(({ key, plan, view, mustSay }): Reading => {
+  return watch.map(({ key, plan, view, mustSay, viewMustNotSay }): Reading => {
     const onPage = (quote: string) => views.some((v) => (!view || v.name === view) && v.text.includes(normalize(quote)));
     const reject = (reason: string): Reading => ({ key, status: 'rejected', reason });
     const answers = prices.filter((p) => p.key === key);
@@ -28,6 +28,7 @@ export function verify(watch: Watch[], prices: RawPrice[], pageText: string): Re
     if (!containsAmount(p.quote, p.amount, p.currency)) return reject(`quote does not contain ${p.currency} ${p.amount}`);
     if (!new RegExp(`(?<![\\p{L}\\d])${escape(plan)}(?![\\p{L}\\d])`, 'iu').test(normalize(p.quote))) return reject(`quote does not name the plan "${plan}"`);
     if (mustSay && !normalize(p.quote).toLowerCase().includes(mustSay.toLowerCase())) return reject(`quote does not say "${mustSay}"`);
+    if (viewMustNotSay && views.some((v) => v.name === view && v.text.toLowerCase().includes(viewMustNotSay.toLowerCase()))) return reject(`the "${view}" view says "${viewMustNotSay}", so it is in the wrong state`);
     if (p.renewal_amount !== null) {
       if (!p.renewal_quote || !onPage(p.renewal_quote)) return reject('renewal quote is not on the page');
       if (!containsAmount(p.renewal_quote, p.renewal_amount, p.currency)) return reject('renewal quote does not contain the renewal price');

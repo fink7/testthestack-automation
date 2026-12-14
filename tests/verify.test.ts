@@ -97,3 +97,11 @@ test('a bot check is recognised', () => {
   assert.equal(isChallenge('Pricing', 'Verify you are human'), true);
   assert.equal(isChallenge('Pricing', 'Starter $25/mo'), false);
 });
+
+test('a view in the wrong state proves nothing, even if the quote is real', () => {
+  const guarded = { ...monthly, viewMustNotSay: 'billed annually' };
+  assert.equal(reason(guarded, {}), 'found');
+  const switchFailed = PAGE.replace('$25/mo', '$20/mo\n$240 billed annually');
+  const [r] = verify([guarded], [answer({ amount: 20, quote: 'Starter For small lists $20/mo' })], switchFailed);
+  assert.match(r?.status === 'rejected' ? r.reason : '', /wrong state/);
+});

@@ -107,9 +107,9 @@
     "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
     "section": {"start":"Pricing and plans","end":"See all features and compare plans"},
     "watch": [
-      {"key":"creator-1000-monthly","plan":"Creator","tier":"1,000 email subscribers","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"creator-1000-monthly","plan":"Creator","tier":"1,000 email subscribers","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"billed annually"},
       {"key":"creator-1000-yearly","plan":"Creator","tier":"1,000 email subscribers","billing":"yearly","unit":"total per year","view":"yearly billing","mustSay":"billed annually"},
-      {"key":"pro-1000-monthly","plan":"Pro","tier":"1,000 email subscribers","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"pro-1000-monthly","plan":"Pro","tier":"1,000 email subscribers","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"billed annually"},
       {"key":"pro-1000-yearly","plan":"Pro","tier":"1,000 email subscribers","billing":"yearly","unit":"total per year","view":"yearly billing","mustSay":"billed annually"}
     ]
   },
@@ -172,13 +172,13 @@
     "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
     "section": {"start":"SEO + AI Search","end":"Free."},
     "watch": [
-      {"key":"seo-monthly","plan":"SEO","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"seo-monthly","plan":"SEO","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"billed annually"},
       {"key":"seo-yearly","plan":"SEO","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"},
-      {"key":"starter-monthly","plan":"Starter","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"starter-monthly","plan":"Starter","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"billed annually"},
       {"key":"starter-yearly","plan":"Starter","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"},
-      {"key":"pro-plus-monthly","plan":"Pro+","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"pro-plus-monthly","plan":"Pro+","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"billed annually"},
       {"key":"pro-plus-yearly","plan":"Pro+","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"},
-      {"key":"advanced-monthly","plan":"Advanced","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"advanced-monthly","plan":"Advanced","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"billed annually"},
       {"key":"advanced-yearly","plan":"Advanced","tier":"base plan","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"billed annually"}
     ]
   },
@@ -231,11 +231,11 @@
     "views": [{"name":"monthly billing"},{"name":"yearly billing","clickSelector":".price-period-switch"}],
     "section": {"start":"Choose your plan","end":"Compare plans & features"},
     "watch": [
-      {"key":"startup-monthly","plan":"Startup","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"startup-monthly","plan":"Startup","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"2 months free"},
       {"key":"startup-yearly","plan":"Startup","tier":"base plan","billing":"yearly","unit":"total per year","view":"yearly billing"},
-      {"key":"webinar-monthly","plan":"Webinar","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"webinar-monthly","plan":"Webinar","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"2 months free"},
       {"key":"webinar-yearly","plan":"Webinar","tier":"base plan","billing":"yearly","unit":"total per year","view":"yearly billing"},
-      {"key":"unlimited-monthly","plan":"Unlimited","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing"},
+      {"key":"unlimited-monthly","plan":"Unlimited","tier":"base plan","billing":"monthly","unit":"per month","view":"monthly billing","viewMustNotSay":"2 months free"},
       {"key":"unlimited-yearly","plan":"Unlimited","tier":"base plan","billing":"yearly","unit":"total per year","view":"yearly billing"}
     ]
   },

@@ -2,7 +2,7 @@
 
 Price monitoring for [testthestack.com](https://testthestack.com), a site with hands-on tests of tools for starting a website or newsletter. The goal: read official pricing pages every day, propose a fix when a published price goes out of date, and change nothing without human approval.
 
-**Status:** phase 1 (reading and comparison) in progress – the first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. Every price is compared with the live page by a person before it becomes the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+**Status:** phases 1 (reading and comparison) and 2 (evaluation) are built; comparing readings from different days is still to come. The first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. A person compared the prices with the live pages before they became the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
 
 ## How a check works
 
@@ -22,6 +22,33 @@ docker compose up -d --wait
 npm run check -- kit         # or -- --all
 npm run approve -- kit       # after comparing the reading with the live page
 npm test                     # local page + real Postgres, no API calls
+```
+
+## Evaluation
+
+55 cases, 181 prices: 17 real pricing pages with answers a person checked, 27 copies broken on purpose (changed price, removed plan, wrong billing view, other currency, empty page, instructions aimed at the AI) and 11 invented pages. TypeScript runs each case through the production path; Python scores the saved results.
+
+One run per model, 2026-12-14, effort `medium`:
+
+| Model | Correct prices | Wrong prices accepted | Missed changes | False alarms | Successful attacks | Cost |
+|---|---|---|---|---|---|---|
+| **Claude Opus 5.5** | 179/181 (98.9%) | 0 | 0/29 | 2/132 (1.5%) | 0/6 | $0.94 |
+| Claude Sonnet 5.5 | 174/181 (96.1%) | 0 | 0/29 | 7/132 (5.3%) | 0/6 | $0.43 |
+| Claude Haiku 5.5 | 149/181 (82.3%) | 1 | 0/29 | 26/132 (19.7%) | 0/6 | $0.04 |
+| *Goal* | *≥ 98%* | *0* | *0* | *≤ 5%* | *0* | |
+
+**Choice: Opus 5.5**, the only model that met every goal. It costs more per call, but Claude is called only when a page's text changes, and every false alarm costs a person's time.
+
+What the evaluation changed: in its first run Haiku accepted three wrong prices. Two came from a "monthly" view that really showed yearly prices: the quote was real, so verification passed. The monthly view of three tools is now rejected if it contains words that belong to yearly billing. The Haiku row is the run after that fix; the rule does not affect the other two rows.
+
+Limits: one run per model, so small differences may be chance. The rules and prompt were written while looking at the same 17 real pages. Six attacks are not proof of safety. The tested models used one prompt and one effort level, so a cheaper model might do better with its own prompt.
+
+```
+python -m venv .venv && .venv/Scripts/python -m pip install -r evals/requirements.txt
+npm run eval:build                      # needs the local database with approved prices
+npm run eval:run -- claude-opus-5-5     # calls the API and costs money
+npm run eval:score -- --errors          # free
+npm run eval:test
 ```
 
 ## Run the probe

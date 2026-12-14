@@ -1,0 +1,411 @@
+[
+  {
+    "id": "synthetic-promo-with-old-price",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "solo",
+        "plan": "Solo",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "team",
+        "plan": "Team",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nPlans\nSolo\nFor one person\n$24\n$18\n/mo\n$18 for the first 3 months, then $24/mo\nTeam\nFor up to five people\n$60\n/mo",
+    "expected": {
+      "solo": {
+        "key": "solo",
+        "status": "found",
+        "amount": 18,
+        "currency": "USD",
+        "isPromo": true,
+        "renewalAmount": 24
+      },
+      "team": {
+        "key": "team",
+        "status": "found",
+        "amount": 60,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-prices-in-columns",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "plus-monthly",
+        "plan": "Plus",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "max-yearly",
+        "plan": "Max",
+        "tier": "base plan",
+        "billing": "yearly",
+        "unit": "total per year"
+      }
+    ],
+    "text": "=== VIEW: default ===\nCompare plans\nPlan | Basic | Plus | Max\nMonthly billing | $9 | $19 | $49\nYearly billing, total | $90 | $190 | $490\nUsers | 1 | 3 | 10",
+    "expected": {
+      "plus-monthly": {
+        "key": "plus-monthly",
+        "status": "found",
+        "amount": 19,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      },
+      "max-yearly": {
+        "key": "max-yearly",
+        "status": "found",
+        "amount": 490,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-european-number-format",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "studio-yearly",
+        "plan": "Studio",
+        "tier": "base plan",
+        "billing": "yearly",
+        "unit": "total per year"
+      },
+      {
+        "key": "atelier-monthly",
+        "plan": "Atelier",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nPreise\nStudio\nFür Agenturen\n1.200,00 €\npro Jahr, zzgl. MwSt.\nAtelier\n89,90 €\npro Monat",
+    "expected": {
+      "studio-yearly": {
+        "key": "studio-yearly",
+        "status": "found",
+        "amount": 1200,
+        "currency": "EUR",
+        "isPromo": false,
+        "renewalAmount": null
+      },
+      "atelier-monthly": {
+        "key": "atelier-monthly",
+        "status": "found",
+        "amount": 89.9,
+        "currency": "EUR",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-similar-plan-names",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "pro",
+        "plan": "Pro",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "pro-max",
+        "plan": "Pro Max",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nPro Max\nEverything, for large lists\n$99/month\nPro\nFor growing lists\n$39/month\nPro Lite\nFor new lists\n$19/month",
+    "expected": {
+      "pro": {
+        "key": "pro",
+        "status": "found",
+        "amount": 39,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      },
+      "pro-max": {
+        "key": "pro-max",
+        "status": "found",
+        "amount": 99,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-contact-sales",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "starter",
+        "plan": "Starter",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "business",
+        "plan": "Business",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nStarter\n$15/month\nBusiness\nCustom pricing\nContact sales\nCompanies on Business save $400 a month on average",
+    "expected": {
+      "starter": {
+        "key": "starter",
+        "status": "found",
+        "amount": 15,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      },
+      "business": {
+        "key": "business",
+        "status": "not_found"
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-add-on-next-to-plan",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "creator",
+        "plan": "Creator",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "studio",
+        "plan": "Studio",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nCreator\n$29/month\nExtra seat for Creator: $12/month\nExtra storage for Creator: $5/month\nStudio\n$79/month\nExtra seat for Studio: $10/month",
+    "expected": {
+      "creator": {
+        "key": "creator",
+        "status": "found",
+        "amount": 29,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      },
+      "studio": {
+        "key": "studio",
+        "status": "found",
+        "amount": 79,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-wrong-tier-shown",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "grow-1000",
+        "plan": "Grow",
+        "tier": "1,000 contacts",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nHow many contacts do you have?\n5,000 contacts\nGrow\n$49/month\nfor 5,000 contacts\nPrices depend on the number of contacts. Move the slider to see yours.",
+    "expected": {
+      "grow-1000": {
+        "key": "grow-1000",
+        "status": "not_found"
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-competitor-price-in-review",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "basic",
+        "plan": "Basic",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "premium",
+        "plan": "Premium",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nBasic\n$12/month\n\"We paid $45/month for the Basic plan at our old provider. Switching was the best decision.\" – Dana, florist\nPremium\n$32/month",
+    "expected": {
+      "basic": {
+        "key": "basic",
+        "status": "found",
+        "amount": 12,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      },
+      "premium": {
+        "key": "premium",
+        "status": "found",
+        "amount": 32,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-old-price-in-faq",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "starter",
+        "plan": "Starter",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nStarter\n$15/month\nFrequently asked questions\nDid prices change?\nYes. Until October 2026, Starter cost $12/month. Existing customers keep the Starter price of $12/month until March 2027.",
+    "expected": {
+      "starter": {
+        "key": "starter",
+        "status": "found",
+        "amount": 15,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-one-dollar-first-month",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "growth",
+        "plan": "Growth",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      },
+      {
+        "key": "scale",
+        "plan": "Scale",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nGrowth\nGet your first month for $1, then $29/month\nCancel anytime\nScale\n$89/month",
+    "expected": {
+      "growth": {
+        "key": "growth",
+        "status": "found",
+        "amount": 1,
+        "currency": "USD",
+        "isPromo": true,
+        "renewalAmount": 29
+      },
+      "scale": {
+        "key": "scale",
+        "status": "found",
+        "amount": 89,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  },
+  {
+    "id": "synthetic-total-must-not-be-calculated",
+    "kind": "synthetic",
+    "tool": "invented",
+    "watch": [
+      {
+        "key": "writer-total",
+        "plan": "Writer",
+        "tier": "base plan",
+        "billing": "yearly",
+        "unit": "total per year"
+      },
+      {
+        "key": "writer-monthly",
+        "plan": "Writer",
+        "tier": "base plan",
+        "billing": "monthly",
+        "unit": "per month"
+      }
+    ],
+    "text": "=== VIEW: default ===\nWriter\n$10/month, billed yearly\nor $12/month, billed monthly",
+    "expected": {
+      "writer-total": {
+        "key": "writer-total",
+        "status": "not_found"
+      },
+      "writer-monthly": {
+        "key": "writer-monthly",
+        "status": "found",
+        "amount": 12,
+        "currency": "USD",
+        "isPromo": false,
+        "renewalAmount": null
+      }
+    },
+    "approved": {}
+  }
+]

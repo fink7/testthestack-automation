@@ -13,6 +13,8 @@ export interface Watch {
   view?: string;
   /** Words the evidence quote must contain, e.g. "billed annually" for a yearly total. */
   mustSay?: string;
+  /** Words that prove the view is in the wrong state, e.g. "billed annually" in the monthly view. Checked by code, not sent to Claude. */
+  viewMustNotSay?: string;
 }
 
 /** One state of the page. The actions are done in this order, on top of the state the previous view left. */
