@@ -11,6 +11,7 @@ npm install
 npx playwright install chromium
 npm run probe            # every automatic source
 npm run probe -- kit wix # only these
+npm run compare          # newest run vs the previous reading
 ```
 
 Page snapshots are written to `data/`, which is git-ignored: they are copies of vendor pages and are not ours to publish.

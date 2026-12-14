@@ -36,8 +36,25 @@ A monitor that trusted repeat reads would have "corrected" three right prices to
 - a source becomes automatic only after its first reading matches what a person sees in a regular browser;
 - every proposed change links to the page, and the approval step asks the reviewer to open it.
 
+## Second run and comparison with a regular browser
+
+Same day, about 14 minutes after the first run (`npm run compare`):
+
+- no amount changed on any of the 17 automatic sources;
+- the text of 2 pages changed without a price change (Ahrefs: rotating banner, SiteGround: a chat prompt). A plain hash of the whole page would call the model for nothing, so phase 1 hashes only the pricing part.
+
+Comparison with a regular, everyday Chrome profile:
+
+| Result | Sources |
+|---|---|
+| same amounts | 15 of 16 compared |
+| different, cause known | beehiiv: the profile carries our own referral, so the page adds 20% off ($49 → $39.20). The automated reading shows the regular price, which is the one we want |
+| not compared | SE Ranking: a logged-in visitor is redirected to the account area |
+
+A person's browser is therefore not automatically the truth either: logins, referrals and cookies change prices too. The reviewer should compare in a private window.
+
 ## Limits of this test
 
 - "Found" means the amount appears on the page. It doesn't prove that it belongs to the right plan; that is checked in phase 1.
-- The sources other than Squarespace have not yet been compared with a regular browser.
-- Day-to-day text changes are not measured yet. That needs a second run on another day.
+- Both runs were on the same day, so day-to-day changes are still unmeasured.
+- The Squarespace difference is still unexplained.
