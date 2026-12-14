@@ -7,7 +7,69 @@
   {"tool":"framer","url":"https://www.framer.com/pricing","known":["$10"],"mode":"auto","currency":"EUR","interactions":["monthly toggle"]},
   {"tool":"hostinger","url":"https://www.hostinger.com/pricing","known":["$2.99","$10.99"],"mode":"auto","currency":"USD","interactions":[]},
   {"tool":"jasper","url":"https://www.jasper.ai/pricing","known":["$69","$59"],"mode":"auto","currency":"USD","interactions":[]},
-  {"tool":"kit","url":"https://kit.com/pricing","known":["$39","$390","$33"],"mode":"auto","currency":"USD","interactions":["monthly toggle"]},
+  {
+    "tool": "kit",
+    "url": "https://kit.com/pricing",
+    "known": [
+      "$39",
+      "$390",
+      "$33"
+    ],
+    "mode": "auto",
+    "currency": "USD",
+    "interactions": [
+      "monthly toggle"
+    ],
+    "views": [
+      {
+        "name": "yearly billing"
+      },
+      {
+        "name": "monthly billing",
+        "click": "Monthly"
+      }
+    ],
+    "section": {
+      "start": "Pricing and plans",
+      "end": "See all features and compare plans"
+    },
+    "watch": [
+      {
+        "key": "creator-1000-monthly",
+        "plan": "Creator",
+        "tier": "1,000 email subscribers",
+        "billing": "monthly",
+        "unit": "per month",
+        "view": "monthly billing"
+      },
+      {
+        "key": "creator-1000-yearly",
+        "plan": "Creator",
+        "tier": "1,000 email subscribers",
+        "billing": "yearly",
+        "unit": "total per year",
+        "view": "yearly billing",
+        "mustSay": "billed annually"
+      },
+      {
+        "key": "pro-1000-monthly",
+        "plan": "Pro",
+        "tier": "1,000 email subscribers",
+        "billing": "monthly",
+        "unit": "per month",
+        "view": "monthly billing"
+      },
+      {
+        "key": "pro-1000-yearly",
+        "plan": "Pro",
+        "tier": "1,000 email subscribers",
+        "billing": "yearly",
+        "unit": "total per year",
+        "view": "yearly billing",
+        "mustSay": "billed annually"
+      }
+    ]
+  },
   {"tool":"mailchimp","url":"https://mailchimp.com/pricing/marketing/?currency=USD","known":["$13","$26.50"],"mode":"auto","currency":"USD","interactions":["contact tier"]},
   {"tool":"mailerlite","url":"https://www.mailerlite.com/pricing","known":["$12","$10.80"],"mode":"auto","currency":"USD","interactions":[]},
   {"tool":"se-ranking","url":"https://seranking.com/subscription.html","known":["€109","€87.20"],"mode":"auto","currency":"EUR","interactions":[]},

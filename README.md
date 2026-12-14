@@ -2,7 +2,25 @@
 
 Price monitoring for [testthestack.com](https://testthestack.com), a site with hands-on tests of tools for starting a website or newsletter. The goal: read official pricing pages every day, propose a fix when a published price goes out of date, and change nothing without human approval.
 
-**Status:** phase 0 (feasibility) – 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+**Status:** phase 1 (reading and comparison) in progress – the pipeline is tested with a stand-in for Claude; the first run with the real API is next. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+
+## How a check works
+
+1. Playwright reads the pricing section in every billing view. A bot check, an HTTP error or a changed layout is reported as "needs review", never as "no change".
+2. If the text is the same as last time, the stored reading is reused and Claude is not called.
+3. Otherwise Claude finds the watched prices and returns JSON with a word-for-word quote for each one. It has no tools and cannot do anything else.
+4. Plain code checks the evidence: the quote must be on the page, in the right billing view, name the plan and contain that exact amount.
+5. The result is compared with the prices a person approved. A change is confirmed only when it is seen again on another day; a missing price, another currency or a jump over 50% goes to a person.
+
+Why the billing view matters: a page can show "$33/mo" under yearly billing while the monthly price is $39. Both are real prices on the page, so a quote alone is not enough.
+
+```
+cp .env.example .env         # then fill it in
+docker compose up -d --wait
+npm run check -- kit         # or -- --all
+npm run approve -- kit       # after comparing the reading with the live page
+npm test                     # local page + real Postgres, no API calls
+```
 
 ## Run the probe
 
