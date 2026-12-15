@@ -65,7 +65,7 @@
     "url": "https://www.framer.com/pricing",
     "known": ["$10"],
     "mode": "auto",
-    "currency": "EUR",
+    "currency": "USD",
     "section": {"start":"Start free, then scale your site","end":"Enterprise"},
     "watch": [
       {"key":"basic-yearly","plan":"Basic","tier":"base plan","billing":"yearly","unit":"per month when billed yearly"},

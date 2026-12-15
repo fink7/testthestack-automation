@@ -10,7 +10,7 @@ First run: December 14, 2026, from Slovenia, with headless Chromium (Playwright)
 | Ahrefs | auto | EUR | EUR yes, USD not shown | |
 | beehiiv | auto | USD | yearly yes | monthly price needs a click on the billing toggle |
 | Brevo | auto | USD | yes | official `pricing.md`; it says "generated on 2026-09-29", so check its age on every run |
-| Framer | auto | EUR | no | the page shows EUR, the site publishes USD |
+| Framer | auto | USD | yes | showed EUR until 2026-12-14; since 2026-12-15 USD from Slovenia and from the server, baseline re-approved |
 | Hostinger | auto | USD | yes | |
 | Jasper | auto | USD | yes | |
 | Kit | auto | USD | yearly yes | monthly price needs a click |
