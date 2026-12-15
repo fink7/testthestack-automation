@@ -115,7 +115,7 @@
   },
   {
     "tool": "mailchimp",
-    "url": "https://mailchimp.com/pricing/marketing/?currency=USD",
+    "url": "https://mailchimp.com/en/pricing/marketing/?currency=USD",
     "known": ["$13","$26.50"],
     "mode": "auto",
     "currency": "USD",
@@ -184,7 +184,7 @@
   },
   {
     "tool": "siteground",
-    "url": "https://www.siteground.com/web-hosting.htm",
+    "url": "https://eu.siteground.com/web-hosting.htm",
     "known": ["€2.99","€15.99"],
     "mode": "auto",
     "currency": "EUR",
