@@ -31,10 +31,12 @@ What the owner does (accounts, payments, keys): create the VPS with an SSH key, 
 4. Stop the local stack first (two n8n instances would both read the same Telegram updates), back it up locally, restore it on the server with `deploy/restore.sh`, or start empty and re-approve the baseline.
 5. `docker compose -f compose.server.yml up -d --build`, import and activate the workflows (`n8n import:workflow`), switch on `daily-price-check` and `weekly-dates`.
 6. Cron (`crontab -e` as `monitor`): `30 3 * * * /home/monitor/testthestack-automation/deploy/backup.sh >> /home/monitor/backup.log 2>&1`
+   Test a backup without touching the live stack (the key goes over SSH as stdin and never lands on the server):
+   `ssh monitor@SERVER "cd testthestack-automation && RESTORE_PROJECT=restoretest deploy/restore.sh /dev/stdin" < monitor-backup.key`, compare the row counts and `n8n list:workflow` with the live stack, then `docker compose -p restoretest -f compose.server.yml down -v && docker volume rm restoretest_n8n_data`.
 7. n8n editor from your computer: `ssh -N -L 5678:127.0.0.1:5678 monitor@SERVER`, then http://localhost:5678.
 
 ## Done when
 
-- one restore from R2 into a fresh stack has worked;
-- `sudo reboot` brings every container back with no command;
+- one restore from R2 into a fresh stack has worked (done 2026-12-15: 148 runs, 63 approved prices, 3 proposals and 4 workflows, identical to the live stack);
+- `sudo reboot` brings every container back with no command (done 2026-12-15);
 - 14 days with no manual step, or an alarm for every problem.
