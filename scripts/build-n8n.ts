@@ -104,7 +104,11 @@ return out;`),
   telegram('Send to Telegram', 'sendMessage', [660, 0]),
 ], [...connect('Every day 07:00', 'Check all prices', 'Write messages', 'Send to Telegram'), ['Run now', 'Check all prices']]);
 
-// Telegram long polling: works on this computer without a public address. On the server (phase 6) a webhook replaces it.
+// Telegram long polling: needs no public address, so nothing on the server accepts connections from outside.
+// A failed poll is skipped, not reported: on the server a 50 s idle connection was reset now and then (ECONNRESET),
+// each failure sent an alert, and the next minute's poll picks the update up anyway. Retries would overlap the next
+// poll (Telegram allows one at a time), and an alert about Telegram could not be delivered through Telegram.
+// A dead server or n8n is still noticed: the daily run pings the outside monitor.
 const approval = workflow('ttsApproval00001', 'change-approval', [
   schedule('Every minute', '* * * * *', [0, 0]),
   manual([0, -200]),
@@ -113,11 +117,11 @@ const approval = workflow('ttsApproval00001', 'change-approval', [
     url: '=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/getUpdates',
     sendQuery: true,
     queryParameters: { parameters: [
-      { name: 'timeout', value: '50' },
+      { name: 'timeout', value: '25' },
       { name: 'allowed_updates', value: '["callback_query","message"]' },
     ] },
-    options: { timeout: 58_000 },
-  }),
+    options: { timeout: 35_000 },
+  }, { onError: 'continueRegularOutput' }),
   code('Read buttons and replies', [440, 0], `// Only the owner's chat counts; anything else is ignored.
 const owner = String($('Allowed chat').first().json.chatId);
 const updates = $input.first().json.result ?? [];

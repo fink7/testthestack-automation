@@ -50,7 +50,7 @@
           "parameters": [
             {
               "name": "timeout",
-              "value": "50"
+              "value": "25"
             },
             {
               "name": "allowed_updates",
@@ -59,9 +59,10 @@
           ]
         },
         "options": {
-          "timeout": 58000
+          "timeout": 35000
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "read-buttons-and-replies",
