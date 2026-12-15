@@ -11,6 +11,8 @@
     "approve": "node --env-file=.env src/approve.ts",
     "propose": "node --env-file=.env src/propose-cli.ts",
     "serve": "node --env-file=.env src/server.ts",
+    "coverage": "node --env-file=.env src/coverage.ts",
+    "n8n:build": "node scripts/build-n8n.ts",
     "probe": "node src/probe.ts",
     "compare": "node src/compare-runs.ts",
     "typecheck": "tsc --noEmit",

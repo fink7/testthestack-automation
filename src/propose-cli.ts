@@ -1,28 +1,19 @@
 // npm run propose -- kit creator-1000-monthly=45
 // Dry run on the local copy of the website: pretends a watched price changed, asks Claude for edits,
 // runs the guards and prints what the pull request would contain. Writes nothing.
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openDb } from './db.ts';
 import type { Found } from './diff.ts';
 import type { PriceChange } from './guard.ts';
 import { propose, proposeWithClaude } from './propose.ts';
-import { ARTICLES_DIR, TOOLS_DIR, type SiteFile } from './site-text.ts';
+import { localSiteFiles } from './site-files.ts';
+import { TOOLS_DIR } from './site-text.ts';
 import { loadSources } from './sources.ts';
 
 const [tool, ...pretend] = process.argv.slice(2);
 if (!tool || !pretend.length) throw new Error('Usage: npm run propose -- kit creator-1000-monthly=45');
 const siteDir = process.env.SITE_DIR ?? '../affiliate';
-
-export async function localSiteFiles(dir: string): Promise<SiteFile[]> {
-  const files: SiteFile[] = [];
-  for (const sub of [TOOLS_DIR, ARTICLES_DIR]) {
-    for (const name of await readdir(join(dir, sub))) {
-      files.push({ path: `${sub}/${name}`, content: (await readFile(join(dir, sub, name), 'utf8')).replace(/\r\n/g, '\n') });
-    }
-  }
-  return files;
-}
 
 const source = (await loadSources()).find((s) => s.tool === tool);
 if (!source?.watch) throw new Error(`No watch list for ${tool}`);
