@@ -26,6 +26,8 @@ First run: December 14, 2026, from Slovenia, with headless Chromium (Playwright)
 | Bluehost | **manual** | – | – | `robots.txt` request returns 403, so we don't load the page |
 | Squarespace | **manual** | EUR | no | shows automated sessions different prices, see below |
 
+**From the server (2026-12-15).** Kit and Semrush were readable from a home connection but not from the VPS: Kit answers 403 to the datacenter IP (robots.txt included), Semrush shows a bot check. Both became **manual**; bot protection is not worked around. Mailchimp redirects the server to its French page (USD amounts unchanged) and SiteGround to de.siteground.com (same EUR amounts). 15 of 19 sources are automatic.
+
 ## Finding: a price can differ by visitor
 
 Five automated visits to Squarespace showed €9 / €14 / €21 a month. On the same day and from the same connection, a regular Chrome profile showed €11 / €17 / €29 with a 30% offer, which is what the site publishes. We don't know the cause (new visitor, automated browser, price test or account).
