@@ -45,6 +45,7 @@ const routes: [string, RegExp, (m: RegExpMatchArray, b: Record<string, unknown>)
   ['POST', /^\/daily$/, async () => {
     if (PAUSED === '1') return [200, { paused: true }];
     const r = await exclusive('daily', () => runDaily(db, repo, extractWithClaude, proposeWithClaude));
+    if (!('busy' in r)) await pingMonitor(r.errors.length ? 'fail' : 'ok', r.errors.map((e) => `${e.tool}: ${e.step}: ${e.error}`).join('\n'));
     return ['busy' in r ? 409 : 200, r];
   }],
   ['POST', /^\/proposals\/(\d+)\/approve$/, async (m, b) => {
@@ -65,6 +66,20 @@ const routes: [string, RegExp, (m: RegExpMatchArray, b: Record<string, unknown>)
     return ['busy' in r ? 409 : 200, r];
   }],
 ];
+
+/**
+ * Tells an outside monitor (healthchecks.io style: URL, URL/fail) that the daily run finished.
+ * If the server is down, no ping arrives and the monitor raises the alarm: a dead server cannot send one itself.
+ */
+async function pingMonitor(status: 'ok' | 'fail', detail: string) {
+  const url = process.env.MONITOR_PING_URL;
+  if (!url) return;
+  try {
+    await fetch(status === 'ok' ? url : `${url}/fail`, { method: 'POST', body: detail.slice(0, 10_000), signal: AbortSignal.timeout(10_000) });
+  } catch (e) {
+    console.error('monitor ping failed:', (e as Error).message);
+  }
+}
 
 async function prOf(id: string) {
   const r = await db.query<{ tool: string; pr_url: string; state: string }>('SELECT tool, pr_url, state FROM proposals WHERE id = $1', [id]);

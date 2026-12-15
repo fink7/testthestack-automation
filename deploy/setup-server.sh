@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# One-time setup of a fresh Ubuntu 24.04 server. Run as root, once, right after the server is created
+# with your SSH key:   ssh root@SERVER 'bash -s' < deploy/setup-server.sh
+# Afterwards: log in as "monitor" with the same key; root and passwords can no longer log in.
+set -euo pipefail
+
+USER_NAME=monitor
+
+# 1. A normal user with the same SSH key as root, allowed to use sudo and Docker.
+if ! id "$USER_NAME" >/dev/null 2>&1; then
+  adduser --disabled-password --gecos "" "$USER_NAME"
+fi
+install -d -m 700 -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/.ssh"
+install -m 600 -o "$USER_NAME" -g "$USER_NAME" /root/.ssh/authorized_keys "/home/$USER_NAME/.ssh/authorized_keys"
+echo "$USER_NAME ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$USER_NAME"
+chmod 440 "/etc/sudoers.d/$USER_NAME"
+
+# 2. SSH: keys only, no root.
+cat > /etc/ssh/sshd_config.d/10-hardening.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sshd -t && systemctl reload ssh
+
+# 3. Firewall: only SSH comes in. Docker publishes nothing except n8n on 127.0.0.1.
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y ufw unattended-upgrades fail2ban age rclone ca-certificates curl
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow OpenSSH
+ufw --force enable
+
+# 4. Security updates install themselves; a reboot, if one is needed, happens at 04:00.
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+cat > /etc/apt/apt.conf.d/52unattended-reboot <<'EOF'
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+EOF
+
+# 5. Docker from Docker's own repository; starts on boot, and with it every container (restart: unless-stopped).
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  > /etc/apt/sources.list.d/docker.list
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+usermod -aG docker "$USER_NAME"
+
+# 6. Logs of containers do not fill the disk.
+cat > /etc/docker/daemon.json <<'EOF'
+{ "log-driver": "local", "log-opts": { "max-size": "20m", "max-file": "5" } }
+EOF
+systemctl restart docker
+
+timedatectl set-timezone Europe/Ljubljana
+echo "Done. Log in as: ssh $USER_NAME@$(hostname -I | awk '{print $1}')"

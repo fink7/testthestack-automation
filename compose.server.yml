@@ -1,0 +1,69 @@
+# The whole system on the server: docker compose -f compose.server.yml up -d --build
+# No port is open to the internet. Postgres and the worker are reachable only inside the Docker network;
+# the n8n editor only on the server itself (open it through an SSH tunnel, see deploy/README.md).
+# Telegram buttons keep using long polling, so nothing has to accept connections from outside.
+name: monitor
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: monitor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: monitor
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitor"]
+      interval: 5s
+      retries: 10
+
+  # Reads pricing pages, calls Claude, opens pull requests. Only n8n talks to it.
+  worker:
+    build: .
+    image: testthestack-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # The password must be URL-safe (letters and digits) for this line.
+      DATABASE_URL: postgres://monitor:${POSTGRES_PASSWORD}@postgres:5432/monitor
+      WORKER_HOST: 0.0.0.0
+    # Chromium needs more shared memory than Docker's default 64 MB.
+    shm_size: 1gb
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health',{headers:{'x-worker-token':process.env.WORKER_TOKEN}}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  # Schedules, order of steps, Telegram.
+  n8n:
+    image: n8nio/n8n:3.6.4
+    restart: unless-stopped
+    depends_on:
+      - worker
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Ljubljana
+      TZ: Europe/Ljubljana
+      # The editor is reached through an SSH tunnel as http://localhost:5678, so no HTTPS cookie.
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      WORKER_URL: http://worker:8787
+      WORKER_TOKEN: ${WORKER_TOKEN:?set WORKER_TOKEN in .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
+volumes:
+  pgdata:
+  n8n_data:

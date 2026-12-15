@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+.github
+.venv
+.pytest_cache
+node_modules
+data
+certs
+evals
+docs
+tests
+n8n
+deploy
