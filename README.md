@@ -1,8 +1,93 @@
-# Test the Stack automation
+# Test the Stack price monitor
 
-Price monitoring for [testthestack.com](https://testthestack.com), a site with hands-on tests of tools for starting a website or newsletter. The goal: read official pricing pages every day, propose a fix when a published price goes out of date, and change nothing without human approval.
+An AI-assisted pipeline that keeps the prices on [testthestack.com](https://testthestack.com) correct, and changes nothing without a person's approval.
 
-**Status:** phases 1 (reading and comparison), 2 (evaluation) and 4 (from change to approval) are done and run on a local computer; a server follows in phase 6. On the second day (2026-12-15) 16 of 17 pages were unchanged and Claude was not called; one page (Wix) gained a sale banner with the same amounts, which is now waiting for a second day like any other change. The first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. A person compared the prices with the live pages before they became the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+**The problem.** The site tests tools for starting a website or newsletter. About 40 articles quote around 1,800 amounts for 19 tools, and vendors change prices, run sales and redesign pricing pages without notice. Checking them by hand takes hours and still misses things.
+
+**The solution, in three sentences.** Every morning n8n asks a TypeScript worker to read 17 official pricing pages with Playwright; when a page's text changes, Claude extracts the watched prices as JSON with a word-for-word quote for each, and plain code rejects any price the quote does not prove. A change seen on two days becomes a pull request with edits Claude proposed and code checked, and a Telegram message with Approve and Reject buttons. Approve merges exactly the commit the message showed, after a green build, and GitHub Actions deploys the site.
+
+```mermaid
+flowchart LR
+  A[n8n, 07:00] --> B[Worker: Playwright reads 17 pages]
+  B -->|same text as last time| C[Done, no AI call]
+  B -->|text changed| D[Claude: prices as JSON + quotes]
+  D --> E[Code: quote on page, right plan,<br/>right billing view, exact amount]
+  E --> F{Differs from<br/>approved price?}
+  F -->|no| C
+  F -->|yes, seen on 2 days| G[Claude proposes edits<br/>code keeps only safe ones]
+  G --> H[Pull request + build check]
+  H --> I[Telegram: old → new, quote,<br/>Approve / Reject]
+  I -->|Approve| J[Merge that SHA → deploy<br/>→ live check → IndexNow]
+  I -->|Reject| K[Close PR, keep baseline,<br/>store the reason]
+```
+
+**Stack:** TypeScript (Node 24), Playwright, PostgreSQL, Claude API (Opus 5.5), n8n, Telegram Bot API, GitHub API and Actions, Cloudflare Workers, Python for evaluation scoring, Docker Compose.
+
+## Results so far
+
+Measured on 2026-12-14 and 2026-12-15. The monitor runs on a local computer until it moves to a server, so this is two days of data, not a month.
+
+| What | Number |
+|---|---|
+| Pricing pages read automatically | 17 of 19. Bluehost refuses robots (403 on robots.txt), Squarespace shows an automated browser different prices than a person sees; both stay manual |
+| Watched prices | 62, every one compared with the live page by a person before it became the baseline |
+| Runs that ended in an error or "needs review" | 0 of 108 (17 pages a day, some read several times while building) |
+| Claude calls on day 2 (real pages) | 1 of 17 pages: the other 16 had the same text, so the stored reading was reused |
+| Claude cost, all calls in the database | $0.52 (28 calls); day 1 full read $0.46, day 2 real pages $0.02 |
+| Real price changes confirmed | 0. One page (Wix) added a sale banner with the same amounts; it waits for a second day like any change |
+| Evaluation, chosen model | 179 of 181 prices correct, 0 wrong prices accepted, 0 of 29 changes missed, 0 of 6 prompt-injection attacks worked |
+| Pull request to live site (test change) | Opened 11:23:34, approved and merged 11:24:42, deployed by GitHub Actions in about a minute |
+| Tests | 35 TypeScript tests (real Postgres, local Chromium) + 6 Python scorer tests, run in CI |
+
+Monthly cost and time from a real price change to a published fix will be added once they are measured, not estimated.
+
+## Screenshots
+
+**Daily check in n8n:** a schedule (or Run now) calls the worker, which reads every page; n8n writes a summary and one message per confirmed change and sends them to Telegram.
+
+![n8n daily price check workflow](docs/img/n8n-daily-price-check.png)
+
+**Approval in n8n:** reads Telegram buttons and replies from one allowed chat, then calls the worker to merge, reject or store the reason, and replaces the buttons with the result.
+
+![n8n change approval workflow](docs/img/n8n-change-approval.png)
+
+**The pull request the monitor opened** in the website's repository for the end-to-end test ($20 → $25 on an invented tool whose only article is a draft):
+
+<img src="docs/img/pull-request.png" alt="Pull request opened by the price monitor" width="700">
+
+## Key decisions
+
+- **Claude reads, code decides.** Claude only turns page text into JSON. Every price needs a quote, and code checks that the quote is on the page, in the right billing view, names the plan and contains the amount. Claude has no tools; text on a page that tries to instruct it can at worst produce a reading that fails verification.
+- **No AI call when nothing changed.** The page text is hashed; an unchanged page reuses the stored reading. Cost follows how often vendors change pages, not how many pages are watched.
+- **A change must be seen on two days.** Sales, A/B tests and regional pages make a single reading unreliable. A missing price, another currency or a jump over 50% goes to a person instead.
+- **The model was chosen by an evaluation, not by habit.** Opus 5.5 was the only model that met every goal (table below). It costs more per call, but it is called rarely, and every false alarm costs a person's time.
+- **Proposed edits pass a guard.** An edit may only replace an old price with its new one (or a value code derived) inside one paragraph, row or field. Sentences that record a test, a checkout or a date stay as written; those become a checklist in the pull request.
+- **Approval is idempotent.** The button carries the commit SHA the person saw. The worker merges only that SHA, only with a green build, under a row lock, so a double tap merges once and a branch that moved cannot be merged.
+- **n8n orchestrates, code does the work.** Schedules, retries, Telegram and error alerts are in n8n where they are easy to see and change; reading, verification and Git operations are in tested TypeScript.
+
+## Limits
+
+- Two days of real data. No real price change has gone through the full path yet; the end-to-end test used an invented tool on a draft page.
+- 130 amounts in the articles are not watched (higher tiers, checkout totals with VAT, USD on pages that show EUR from this location). The watch lists are being widened.
+- The evaluation is one run per model, and the prompt and rules were written while looking at the same 17 pages.
+- It runs on a local computer, so a day the computer is off is a day not checked. A server is next.
+
+## What I would do differently
+
+- Build the evaluation set before writing the prompt and verification rules, so the test pages are not the pages the rules were tuned on.
+- Log every Claude call from the start, including dry runs from the command line. The dry-run tool does not write to `llm_calls`, so its cost ($0.18) is known only from its output.
+- Plan for a server from day one. Telegram buttons use long polling only because nothing on the local computer is reachable from the internet.
+- Register watched prices while writing articles rather than afterwards; that would have avoided most of the 130 unwatched amounts.
+
+## Roadmap
+
+- Phase 6: a small VPS with Docker, a Telegram webhook behind Cloudflare Tunnel, backups.
+- Phase 7: an MCP server so Claude can query runs and prices, and a weekly report.
+- Phase 8: a separate small project: enquiry form → Claude → HubSpot → draft reply → approval.
+
+---
+
+# Details
 
 ## How a check works
 
