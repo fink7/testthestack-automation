@@ -2,7 +2,7 @@
 
 Price monitoring for [testthestack.com](https://testthestack.com), a site with hands-on tests of tools for starting a website or newsletter. The goal: read official pricing pages every day, propose a fix when a published price goes out of date, and change nothing without human approval.
 
-**Status:** phases 1 (reading and comparison) and 2 (evaluation) are built; comparing readings from different days is still to come. The first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. A person compared the prices with the live pages before they became the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+**Status:** phases 1 (reading and comparison), 2 (evaluation) and 4 (from change to approval) are built and tested locally; the Telegram buttons and a real pull request on the website repository are waiting for their tokens. On the second day (2026-12-15) 16 of 17 pages were unchanged and Claude was not called; one page (Wix) gained a sale banner with the same amounts, which is now waiting for a second day like any other change. The first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. A person compared the prices with the live pages before they became the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
 
 ## How a check works
 
@@ -23,6 +23,45 @@ npm run check -- kit         # or -- --all
 npm run approve -- kit       # after comparing the reading with the live page
 npm test                     # local page + real Postgres, no API calls
 ```
+
+## From change to approval
+
+```
+n8n 07:00 → worker /daily → read 17 pages (3 tries on network errors, one page never stops the others)
+  → change seen on two days → Claude proposes old → new text pairs for the website's files
+  → code keeps only safe edits → branch price/<tool>-<date>-<id>, one commit, pull request
+  → Telegram: old → new, quote, link, ✅ Approve / ❌ Reject
+  → Approve: merge exactly that commit, only with a green build → GitHub Actions deploys
+  → Reject: close the pull request, keep the old baseline, ask why
+```
+
+**What code checks before an edit goes into a pull request** (`src/guard.ts`, tested in `tests/guard.test.ts`):
+
+- the edit stays inside one paragraph, table row or frontmatter field of the tool's own JSON file or an article that names the tool, and its old text is there exactly once;
+- it adds no link, HTML, component or code, and no quote or `#` to the frontmatter;
+- every new number is a new price from the page or a value code derived (yearly saving, monthly equivalent, percent);
+- it replaces an old price with its new one;
+- the sentence does not record a test, a checkout, a screenshot, an invoice or a date. History stays as written.
+
+Everything else becomes a checklist in the pull request for a person. Dates are set by code: `pricingCheckedOn` of the tool and `updatedDate` of each article whose text changed.
+
+**A dry run on the real articles** (`npm run propose -- kit creator-1000-monthly=45 creator-1000-yearly=450`, a pretend price, nothing written): Claude proposed 38 edits; code applied 35 in 17 files, including the derived "save $90" and "about $37.50/month", and refused 3 because the sentence records a test or a date. Claude listed 17 more places for a person ("about twice as much as MailerLite", screenshot captions, sentences with a check date) and code flagged one more. One call, $0.18, 54 s. The first version accepted only 13: it required the old text to be unique in the whole file, and short phrases such as "against $39 for Kit Creator" appear in both the description and the body. Edits are now applied inside their own block, and the block must be unique instead.
+
+**Approving is safe to repeat.** The button carries the commit SHA the message showed. The worker merges only that SHA (GitHub refuses if the branch moved), only with a green build, and holds a row lock, so a double click merges once. A pull request whose price changed again on the page is closed and cannot be approved. A rejected change is not proposed again; a different new price is.
+
+**Coverage.** `npm run coverage` lists amounts the articles attribute to a tool that no watched price explains. On 2026-12-15: 130, mostly higher tiers, checkout totals with VAT, and USD amounts on pages that show us EUR. The monitor watches 62 prices; widening the watch lists is ongoing work, and new articles register their prices as they are written.
+
+**Running it locally:**
+
+```
+docker compose up -d --wait      # Postgres and n8n (http://127.0.0.1:5678)
+npm run serve                    # worker API on 127.0.0.1:8787, n8n reaches it through host.docker.internal
+npm run n8n:build                # writes n8n/*.json from scripts/build-n8n.ts; import with n8n import:workflow
+```
+
+Telegram buttons are read by long polling, so nothing on this computer is reachable from the internet. On a server (phase 6) a webhook behind Cloudflare Tunnel replaces it.
+
+A note from setting it up: the antivirus on the development computer inspects HTTPS and signs it with its own root certificate. Windows trusts it, the n8n container did not, so calls to Telegram and GitHub failed with "unable to verify the first certificate". The fix is to give the container that public root certificate (`certs/local-ca.pem`, `NODE_EXTRA_CA_CERTS`), not to switch verification off.
 
 ## Evaluation
 
