@@ -2,7 +2,7 @@
 
 Price monitoring for [testthestack.com](https://testthestack.com), a site with hands-on tests of tools for starting a website or newsletter. The goal: read official pricing pages every day, propose a fix when a published price goes out of date, and change nothing without human approval.
 
-**Status:** phases 1 (reading and comparison), 2 (evaluation) and 4 (from change to approval) are built and tested locally; the Telegram buttons and a real pull request on the website repository are waiting for their tokens. On the second day (2026-12-15) 16 of 17 pages were unchanged and Claude was not called; one page (Wix) gained a sale banner with the same amounts, which is now waiting for a second day like any other change. The first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. A person compared the prices with the live pages before they became the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
+**Status:** phases 1 (reading and comparison), 2 (evaluation) and 4 (from change to approval) are done and run on a local computer; a server follows in phase 6. On the second day (2026-12-15) 16 of 17 pages were unchanged and Claude was not called; one page (Wix) gained a sale banner with the same amounts, which is now waiting for a second day like any other change. The first full run (2026-12-14) read all 62 watched prices on 17 pages with valid evidence, for $0.32 with Claude Opus 5.5. A person compared the prices with the live pages before they became the baseline. Phase 0: 17 of 19 pricing pages can be read automatically. See [docs/source-feasibility.md](docs/source-feasibility.md).
 
 ## How a check works
 
@@ -46,6 +46,14 @@ n8n 07:00 → worker /daily → read 17 pages (3 tries on network errors, one pa
 Everything else becomes a checklist in the pull request for a person. Dates are set by code: `pricingCheckedOn` of the tool and `updatedDate` of each article whose text changed.
 
 **A dry run on the real articles** (`npm run propose -- kit creator-1000-monthly=45 creator-1000-yearly=450`, a pretend price, nothing written): Claude proposed 38 edits; code applied 35 in 17 files, including the derived "save $90" and "about $37.50/month", and refused 3 because the sentence records a test or a date. Claude listed 17 more places for a person ("about twice as much as MailerLite", screenshot captions, sentences with a check date) and code flagged one more. One call, $0.18, 54 s. The first version accepted only 13: it required the old text to be unique in the whole file, and short phrases such as "against $39 for Kit Creator" appear in both the description and the body. Edits are now applied inside their own block, and the block must be unique instead.
+
+**End-to-end test (2026-12-15)** with an invented tool, "Monitor Test", whose pricing page runs on the development computer and whose only article is a draft the production build leaves out, so no false price can reach the live site:
+
+- $20 → $25, seen on two days: n8n sent the summary and a message with buttons, the worker opened a pull request with three edits by code (description, body, table) and the date set by code. One tap on Approve in Telegram merged it after the build check passed, GitHub Actions deployed, the branch was deleted and $25 became the new baseline.
+- $25 → $30: Reject closed the pull request without a merge, the baseline stayed $25, the reason typed as a reply in Telegram was stored, and the next check did not raise the same change again.
+- Worker stopped: the scheduled run failed at "Check all prices" after three tries and the error workflow sent the workflow name, the step and the error to Telegram.
+
+One thing learned: `n8n execute` on the command line does not reliably run the error workflow, because n8n starts it asynchronously and the command exits first. The error path was tested with a real scheduled run instead.
 
 **Approving is safe to repeat.** The button carries the commit SHA the message showed. The worker merges only that SHA (GitHub refuses if the branch moved), only with a green build, and holds a row lock, so a double click merges once. A pull request whose price changed again on the page is closed and cannot be approved. A rejected change is not proposed again; a different new price is.
 
