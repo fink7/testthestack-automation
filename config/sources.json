@@ -119,14 +119,16 @@
     "known": ["$13","$26.50"],
     "mode": "auto",
     "currency": "USD",
-    "views": [{"name":"0-500 contacts"},{"name":"501-1,500 contacts","select":"501-1,500"}],
+    "views": [{"name":"0-500 contacts"},{"name":"501-1,500 contacts","select":"501-1,500"},{"name":"5,001-10,000 contacts","select":"5,001-10,000"}],
     "section": {"start":"Customize plans & offers","end":"Key Plan Features"},
     "watch": [
       {"key":"essentials-500","plan":"Essentials","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
       {"key":"standard-500","plan":"Standard","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
       {"key":"premium-500","plan":"Premium","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
       {"key":"essentials-1500","plan":"Essentials","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"},
-      {"key":"standard-1500","plan":"Standard","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"}
+      {"key":"standard-1500","plan":"Standard","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"},
+      {"key":"essentials-10000","plan":"Essentials","tier":"5,001-10,000 contacts","billing":"monthly","unit":"per month","view":"5,001-10,000 contacts"},
+      {"key":"standard-10000","plan":"Standard","tier":"5,001-10,000 contacts","billing":"monthly","unit":"per month","view":"5,001-10,000 contacts"}
     ]
   },
   {
