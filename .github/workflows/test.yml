@@ -1,0 +1,45 @@
+# Every push and pull request: types, the TypeScript tests (local pages, a real Postgres, no API calls)
+# and the Python tests of the evaluation scorer. The full evaluation costs API money and runs by hand.
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: monitor
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: monitor
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U monitor"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://monitor:ci-only-password@localhost:5432/monitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: node --test "tests/*.test.ts"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r evals/requirements.txt
+      - run: python -m pytest -q evals
