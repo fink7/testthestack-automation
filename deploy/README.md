@@ -23,7 +23,7 @@ healthchecks.io ◄── ping after every daily run and every backup; no ping =
 
 What the owner does (accounts, payments, keys): create the VPS with an SSH key, a healthchecks.io account with two checks, an R2 bucket with a token for that bucket only, and an age key pair on the own computer (`age-keygen -o monitor-backup.key`; the printed `age1...` public key goes to `.env`).
 
-1. `ssh root@SERVER 'bash -s' < deploy/setup-server.sh`, then log in as `monitor`.
+1. `ssh ubuntu@SERVER 'sudo bash -s' < deploy/setup-server.sh` (root@ and no sudo where the provider gives root), then log in as `monitor`.
 2. `git clone https://github.com/fink7/testthestack-automation.git && cd testthestack-automation`, copy `.env` over SSH (`scp`), `chmod 600 .env`.
 3. **Before moving anything, check that the pages look the same from a datacenter:**
    `docker compose -f compose.server.yml run --rm --no-deps worker node src/probe.ts`

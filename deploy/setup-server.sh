@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# One-time setup of a fresh Ubuntu 24.04 server. Run as root, once, right after the server is created
-# with your SSH key:   ssh root@SERVER 'bash -s' < deploy/setup-server.sh
+# One-time setup of a fresh Ubuntu 24.04 server, run once right after it is created with your SSH key:
+#   ssh ubuntu@SERVER 'sudo bash -s' < deploy/setup-server.sh     (OVH: the first user is ubuntu)
+#   ssh root@SERVER 'bash -s' < deploy/setup-server.sh            (providers that give root)
 # Afterwards: log in as "monitor" with the same key; root and passwords can no longer log in.
 set -euo pipefail
 
@@ -11,7 +12,10 @@ if ! id "$USER_NAME" >/dev/null 2>&1; then
   adduser --disabled-password --gecos "" "$USER_NAME"
 fi
 install -d -m 700 -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/.ssh"
-install -m 600 -o "$USER_NAME" -g "$USER_NAME" /root/.ssh/authorized_keys "/home/$USER_NAME/.ssh/authorized_keys"
+# The key you logged in with: from the sudo user (ubuntu) or from root.
+KEYS=/root/.ssh/authorized_keys
+[ -n "${SUDO_USER:-}" ] && [ -s "/home/$SUDO_USER/.ssh/authorized_keys" ] && KEYS="/home/$SUDO_USER/.ssh/authorized_keys"
+install -m 600 -o "$USER_NAME" -g "$USER_NAME" "$KEYS" "/home/$USER_NAME/.ssh/authorized_keys"
 echo "$USER_NAME ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$USER_NAME"
 chmod 440 "/etc/sudoers.d/$USER_NAME"
 
