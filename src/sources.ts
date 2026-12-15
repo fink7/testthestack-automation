@@ -32,6 +32,8 @@ export interface View {
 
 export interface Source {
   tool: string;
+  /** Tool name as articles write it; only needed when the website has no tools/<tool>.json (the test tool). */
+  name?: string;
   url: string;
   /** Amounts the website currently publishes for this tool, used as a sanity check. */
   known: string[];
@@ -47,6 +49,9 @@ export interface Source {
   waitMs?: number;
 }
 
+/** EXTRA_SOURCES adds sources from another file, used for the end-to-end test with an invented tool. */
 export async function loadSources(file = 'config/sources.json'): Promise<Source[]> {
-  return JSON.parse(await readFile(file, 'utf8')) as Source[];
+  const sources = JSON.parse(await readFile(file, 'utf8')) as Source[];
+  const extra = process.env.EXTRA_SOURCES;
+  return extra ? [...sources, ...(JSON.parse(await readFile(extra, 'utf8')) as Source[])] : sources;
 }

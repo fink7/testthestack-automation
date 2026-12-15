@@ -104,7 +104,7 @@ async function openOne(db: Pool, repo: SiteRepo, source: Source, proposer: Propo
     const base = await repo.mainSha();
     const files = await repo.files(base);
     const toolFile = files.find((f) => f.path === `${TOOLS_DIR}/${tool}.json`);
-    const toolName = toolFile ? (JSON.parse(toolFile.content) as { name: string }).name : tool;
+    const toolName = toolFile ? (JSON.parse(toolFile.content) as { name: string }).name : (source.name ?? tool);
     const proposal = await propose(tool, toolName, changes, current, files, proposer, today);
     result.costUsd = proposal.call?.costUsd ?? 0;
     result.manual = proposal.manual;

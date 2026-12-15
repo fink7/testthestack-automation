@@ -1,5 +1,6 @@
 // npm run check -- kit      one or more sources
 // npm run check -- --all    every automatic source that has a watch list
+// --date=YYYY-MM-DD          pretend the run happens on that day (end-to-end test of the two-day rule)
 import { chromium } from 'playwright';
 import { checkSource } from './check-source.ts';
 import { openDb } from './db.ts';
@@ -8,7 +9,8 @@ import { extractWithClaude } from './extract.ts';
 import { readPage } from './page.ts';
 import { loadSources } from './sources.ts';
 
-const args = process.argv.slice(2);
+const dateArg = process.argv.find((a) => a.startsWith('--date='))?.slice(7);
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--date='));
 if (!args.length) throw new Error('Usage: npm run check -- kit   or   npm run check -- --all');
 const ready = (await loadSources()).filter((s) => s.mode === 'auto' && s.watch?.length);
 const sources = args.includes('--all') ? ready : ready.filter((s) => args.includes(s.tool));
@@ -18,7 +20,7 @@ if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is empty.
 
 const db = await openDb();
 const browser = await chromium.launch();
-const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Ljubljana' }).format(new Date());
+const today = dateArg ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Ljubljana' }).format(new Date());
 let failed = false;
 let cost = 0;
 for (const source of sources) {

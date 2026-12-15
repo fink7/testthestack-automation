@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "monitor-test",
+    "name": "Monitor Test",
+    "url": "http://127.0.0.1:8790/pricing",
+    "known": ["$20"],
+    "mode": "auto",
+    "currency": "USD",
+    "section": {"start": "Plans", "end": "Questions"},
+    "waitMs": 0,
+    "watch": [
+      {"key": "starter-monthly", "plan": "Starter", "tier": "any", "billing": "monthly", "unit": "per month"}
+    ]
+  }
+]
