@@ -1,0 +1,156 @@
+{
+  "id": "ttsDailyCheck001",
+  "name": "daily-price-check",
+  "nodes": [
+    {
+      "id": "every-day-07-00",
+      "name": "Every day 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "run-now",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "check-all-prices",
+      "name": "Check all prices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_URL }}/daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-worker-token",
+              "value": "={{ $env.WORKER_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "write-messages",
+      "name": "Write messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const keyboard = (id, sha) => ({ inline_keyboard: [[\n  { text: '✅ Approve', callback_data: 'a:' + id + ':' + sha.slice(0, 7) },\n  { text: '❌ Reject', callback_data: 'r:' + id },\n]] });\nconst r = $input.first().json;\nif (r.paused) return [{ json: { telegram: { text: '⏸ Price monitor is paused (PAUSED=1). Nothing was checked.' } } }];\nconst out = [];\nconst line = (s) => {\n  const changes = s.changes.map((c) => '   ' + c.key + ': ' + c.oldValue + ' → ' + c.newValue + ' [' + c.state + ']').join('\\n');\n  return (s.outcome === 'ok' ? '✓ ' : s.outcome === 'needs_review' ? '⚠️ ' : '✗ ') + s.tool + (s.detail ? ' – ' + s.detail : '') + (changes ? '\\n' + changes : '');\n};\nconst quiet = r.sources.filter((s) => s.outcome === 'ok' && !s.changes.length).length;\nconst loud = r.sources.filter((s) => s.outcome !== 'ok' || s.changes.length);\nout.push({ json: { telegram: {\n  text: '📊 Prices ' + r.date + ': ' + quiet + ' of ' + r.sources.length + ' unchanged' + (loud.length ? '\\n\\n' + loud.map(line).join('\\n') : '')\n    + (r.closed.length ? '\\n\\nClosed outdated pull requests: ' + r.closed.join(', ') : '')\n    + '\\n\\nClaude: $' + r.costUsd.toFixed(4),\n  disable_web_page_preview: true,\n} } });\nfor (const p of r.proposals) {\n  const changes = p.changes.map((c) => c.key + ': ' + c.oldValue + ' → ' + c.newValue + '\\n   “' + c.quote.slice(0, 120) + '”').join('\\n');\n  const manual = p.manual.length ? '\\n\\n' + p.manual.length + ' places for you to update by hand (listed in the pull request).' : '';\n  if (p.status === 'opened') out.push({ json: { telegram: {\n    text: '💲 ' + p.tool + ' #' + p.proposalId + '\\n' + changes + '\\n\\n' + p.edits + ' edits by code.' + manual\n      + '\\nOpen the pricing page in a private window before approving.\\n' + p.prUrl,\n    reply_markup: keyboard(p.proposalId, p.headSha),\n    disable_web_page_preview: true,\n  } } });\n  if (p.status === 'manual') out.push({ json: { telegram: {\n    text: '✍️ ' + p.tool + ': confirmed change, but nothing code may edit.\\n' + changes + '\\n\\n'\n      + p.manual.map((m) => '• ' + (m.path ? m.path.split('/').pop() + ':' + m.line + ' ' : '') + m.note).join('\\n').slice(0, 3000)\n      + '\\n\\nUpdate by hand, then: npm run approve -- ' + p.tool,\n  } } });\n}\nfor (const e of r.errors) out.push({ json: { telegram: { text: '🚨 Error in ' + e.tool + ', step \"' + e.step + '\":\\n' + e.error } } });\nreturn out;"
+      }
+    },
+    {
+      "id": "send-to-telegram",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, ...$json.telegram }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every day 07:00": {
+      "main": [
+        [
+          {
+            "node": "Check all prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check all prices": {
+      "main": [
+        [
+          {
+            "node": "Write messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write messages": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Check all prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Ljubljana",
+    "errorWorkflow": "ttsErrorHandler1"
+  },
+  "pinData": {},
+  "tags": []
+}

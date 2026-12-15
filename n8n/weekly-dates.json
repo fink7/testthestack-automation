@@ -1,0 +1,156 @@
+{
+  "id": "ttsWeeklyDates01",
+  "name": "weekly-dates",
+  "nodes": [
+    {
+      "id": "monday-08-00",
+      "name": "Monday 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "run-now",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "update-check-dates",
+      "name": "Update check dates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_URL }}/weekly-dates",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-worker-token",
+              "value": "={{ $env.WORKER_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "write-message",
+      "name": "Write message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const keyboard = (id, sha) => ({ inline_keyboard: [[\n  { text: '✅ Approve', callback_data: 'a:' + id + ':' + sha.slice(0, 7) },\n  { text: '❌ Reject', callback_data: 'r:' + id },\n]] });\nconst r = $input.first().json;\nconst manual = r.manual.map((m) => '• ' + m.tool + ' (last checked ' + (m.checkedOn || 'never') + '): ' + m.url).join('\\n');\nconst text = (r.updated.length\n  ? '📅 Check dates: ' + r.updated.length + ' tools read with unchanged prices this week.\\n' + r.updated.map((u) => u.tool + ' ' + u.from + ' → ' + u.to).join('\\n') + '\\n' + r.prUrl\n  : '📅 No check dates to update this week.' + (r.prUrl ? '\\nStill open: ' + r.prUrl : ''))\n  + (manual ? '\\n\\nCheck these by hand, a machine cannot read them:\\n' + manual : '');\nreturn [{ json: { telegram: {\n  text, disable_web_page_preview: true,\n  ...(r.updated.length && r.proposalId ? { reply_markup: keyboard(r.proposalId, r.headSha) } : {}),\n} } }];"
+      }
+    },
+    {
+      "id": "send-to-telegram",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, ...$json.telegram }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Monday 08:00": {
+      "main": [
+        [
+          {
+            "node": "Update check dates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update check dates": {
+      "main": [
+        [
+          {
+            "node": "Write message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write message": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Update check dates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Ljubljana",
+    "errorWorkflow": "ttsErrorHandler1"
+  },
+  "pinData": {},
+  "tags": []
+}

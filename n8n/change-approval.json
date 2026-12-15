@@ -1,0 +1,612 @@
+{
+  "id": "ttsApproval00001",
+  "name": "change-approval",
+  "nodes": [
+    {
+      "id": "every-minute",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "* * * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "run-now",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "wait-for-telegram",
+      "name": "Wait for Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/getUpdates",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "50"
+            },
+            {
+              "name": "allowed_updates",
+              "value": "[\"callback_query\",\"message\"]"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 58000
+        }
+      }
+    },
+    {
+      "id": "read-buttons-and-replies",
+      "name": "Read buttons and replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Only the owner's chat counts; anything else is ignored.\nconst owner = String($('Allowed chat').first().json.chatId);\nconst updates = $input.first().json.result ?? [];\nconst out = [];\nfor (const u of updates) {\n  const q = u.callback_query;\n  if (q && String(q.message?.chat?.id) === owner) {\n    const [kind, id, sha] = String(q.data).split(':');\n    out.push({ json: { action: kind === 'a' ? 'approve' : 'reject', id, sha, callbackId: q.id, messageId: q.message.message_id, original: q.message.text } });\n  }\n  const m = u.message;\n  const asked = m?.reply_to_message?.text?.match(/^Why was #(\\d+) rejected/);\n  if (m && String(m.chat.id) === owner && asked && m.text) out.push({ json: { action: 'reason', id: asked[1], reason: m.text } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "allowed-chat",
+      "name": "Allowed chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chat",
+              "name": "chatId",
+              "type": "string",
+              "value": "={{ $env.TELEGRAM_CHAT_ID }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "mark-as-read",
+      "name": "Mark as read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const ids = ($('Wait for Telegram').first().json.result ?? []).map((u) => u.update_id);\nreturn ids.length ? [{ json: { offset: Math.max(...ids) + 1 } }] : [];"
+      }
+    },
+    {
+      "id": "confirm-to-telegram",
+      "name": "Confirm to Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/getUpdates",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "offset",
+              "value": "={{ $json.offset }}"
+            },
+            {
+              "name": "timeout",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "which-button",
+      "name": "Which button",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "reject",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reject"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "reason",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reason"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "approve-merge",
+      "name": "Approve: merge",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -150
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_URL }}/proposals/{{ $json.id }}/approve",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-worker-token",
+              "value": "={{ $env.WORKER_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sha: $json.sha }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "reject-close",
+      "name": "Reject: close",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_URL }}/proposals/{{ $json.id }}/reject",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-worker-token",
+              "value": "={{ $env.WORKER_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "save-reason",
+      "name": "Save reason",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        150
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_URL }}/proposals/{{ $json.id }}/reject",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-worker-token",
+              "value": "={{ $env.WORKER_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ reason: $json.reason }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "answer",
+      "name": "Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const texts = {\n  merged: '✅ Merged. The site deploys in about a minute.',\n  already_merged: 'Already merged.',\n  rejected: '❌ Rejected. The pull request is closed; prices stay as they were.',\n  already_rejected: 'Already decided.',\n  checks_pending: '⏳ The build check is still running. Try again in a minute.',\n  checks_failed: '⛔ The build check failed. Look at the pull request.',\n  outdated: '⛔ Outdated: the pull request or the price changed since this message. Nothing merged.',\n  not_found: 'Unknown proposal.',\n};\n// The button press this answer belongs to, found through n8n's item pairing.\nconst from = $('Which button').item.json;\nconst d = $json.decision;\nconst done = ['merged', 'already_merged', 'rejected', 'already_rejected', 'outdated', 'not_found'].includes(d);\nreturn { json: { d, done, from, telegram: { callback_query_id: from.callbackId, text: texts[d] ?? d } } };"
+      }
+    },
+    {
+      "id": "show-answer",
+      "name": "Show answer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/answerCallbackQuery",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, ...$json.telegram }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "final-message",
+      "name": "Final message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        100
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().flatMap(({ json }) => {\n  const out = [];\n  if (json.done && json.from.messageId) out.push({ json: { method: 'editMessageText', telegram: {\n    message_id: json.from.messageId, text: (json.from.original ?? '') + '\\n\\n' + json.telegram.text, disable_web_page_preview: true } } });\n  if (json.d === 'rejected') out.push({ json: { method: 'sendMessage', telegram: {\n    text: 'Why was #' + json.from.id + ' rejected? Reply to this message (optional). The reason goes into the evaluation cases.',\n    reply_markup: { force_reply: true } } } });\n  return out;\n});"
+      }
+    },
+    {
+      "id": "update-message",
+      "name": "Update message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/{{ $json.method }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, ...$json.telegram }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "thank-for-reason",
+      "name": "Thank for reason",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        250
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { telegram: { text: '📝 Reason saved.' } } }];"
+      }
+    },
+    {
+      "id": "send-thanks",
+      "name": "Send thanks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        250
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, ...$json.telegram }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Allowed chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Allowed chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowed chat": {
+      "main": [
+        [
+          {
+            "node": "Wait for Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Telegram": {
+      "main": [
+        [
+          {
+            "node": "Read buttons and replies",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read buttons and replies": {
+      "main": [
+        [
+          {
+            "node": "Which button",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as read": {
+      "main": [
+        [
+          {
+            "node": "Confirm to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which button": {
+      "main": [
+        [
+          {
+            "node": "Approve: merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject: close",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve: merge": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reject: close": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer": {
+      "main": [
+        [
+          {
+            "node": "Show answer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Final message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final message": {
+      "main": [
+        [
+          {
+            "node": "Update message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save reason": {
+      "main": [
+        [
+          {
+            "node": "Thank for reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thank for reason": {
+      "main": [
+        [
+          {
+            "node": "Send thanks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Ljubljana",
+    "errorWorkflow": "ttsErrorHandler1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

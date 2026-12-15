@@ -16,5 +16,32 @@ services:
       interval: 5s
       retries: 10
 
+  # Schedules, order of steps, Telegram. Calls the worker on this computer; reachable only from this computer.
+  n8n:
+    image: n8nio/n8n:3.6.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Ljubljana
+      TZ: Europe/Ljubljana
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Workflows read these four through $env; nothing else from the environment.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      WORKER_URL: http://host.docker.internal:8787
+      WORKER_TOKEN: ${WORKER_TOKEN:?set WORKER_TOKEN in .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # Only on a computer whose antivirus inspects HTTPS (Avast here): its public root certificate,
+      # exported to certs/local-ca.pem, so n8n trusts what Windows already trusts. Missing file = just a warning.
+      NODE_EXTRA_CA_CERTS: /certs/local-ca.pem
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+      - ./certs:/certs:ro
+
 volumes:
   pgdata:
+  n8n_data:

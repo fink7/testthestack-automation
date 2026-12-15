@@ -1,0 +1,84 @@
+{
+  "id": "ttsErrorHandler1",
+  "name": "error-handler",
+  "nodes": [
+    {
+      "id": "when-a-workflow-fails",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "describe-the-error",
+      "name": "Describe the error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nconst step = e.execution?.lastNodeExecuted ?? e.trigger?.error?.node?.name ?? 'unknown step';\nconst message = e.execution?.error?.message ?? e.trigger?.error?.message ?? 'no message';\nreturn [{ json: { telegram: {\n  text: '🚨 ' + (e.workflow?.name ?? 'workflow') + ' failed at \"' + step + '\":\\n' + message.slice(0, 1500) + (e.execution?.url ? '\\n' + e.execution.url : ''),\n  disable_web_page_preview: true,\n} } }];"
+      }
+    },
+    {
+      "id": "alert-in-telegram",
+      "name": "Alert in Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, ...$json.telegram }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Describe the error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe the error": {
+      "main": [
+        [
+          {
+            "node": "Alert in Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Ljubljana"
+  },
+  "pinData": {},
+  "tags": []
+}
