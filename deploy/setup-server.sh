@@ -29,7 +29,20 @@ sshd -t && systemctl reload ssh
 
 # 3. Firewall: only SSH comes in. Docker publishes nothing except n8n on 127.0.0.1.
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y ufw unattended-upgrades fail2ban age rclone ca-certificates curl
+DEBIAN_FRONTEND=noninteractive apt-get install -y ufw unattended-upgrades fail2ban rclone ca-certificates curl
+
+# age from the official release: Ubuntu ships 1.1, which cannot encrypt to the
+# post-quantum (age1pq1...) keys that age-keygen 1.4 makes by default.
+AGE_VERSION=v1.4.0
+AGE_SHA256=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+if [ "$(age --version 2>/dev/null)" != "$AGE_VERSION" ]; then
+  tmp=$(mktemp -d)
+  curl -fsSLo "$tmp/age.tgz" "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+  echo "$AGE_SHA256  $tmp/age.tgz" | sha256sum -c -
+  tar xzf "$tmp/age.tgz" -C "$tmp"
+  install -m 755 "$tmp/age/age" "$tmp/age/age-keygen" /usr/local/bin/
+  rm -rf "$tmp"
+fi
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow OpenSSH
