@@ -25,7 +25,8 @@ export interface CheckResult {
   call: LlmCall | null;
 }
 
-const OPEN = `state IN ('seen_once', 'confirmed', 'needs_review')`;
+// Must match the predicate of the one_open_change index, or ON CONFLICT cannot use it.
+const OPEN = `state IN ('seen_once', 'confirmed', 'needs_review', 'pr_open')`;
 
 export async function checkSource(source: Source, deps: Deps): Promise<CheckResult> {
   const { db } = deps;
@@ -96,11 +97,20 @@ async function compare(source: Source, result: CheckResult, { db, today }: Deps)
       }
       const d = diff(old, reading);
       // An open change that the page no longer shows was a short test or a misreading.
+      // If it already has a pull request, that request is now out of date: the daily run closes it.
       await client.query(
-        `UPDATE changes SET state = 'dismissed' WHERE tool = $1 AND key = $2 AND ${OPEN} AND new_value IS DISTINCT FROM $3`,
+        `UPDATE changes SET state = 'dismissed',
+           reason = CASE WHEN state = 'pr_open' THEN 'page changed again while the pull request was open' ELSE reason END
+         WHERE tool = $1 AND key = $2 AND ${OPEN} AND new_value IS DISTINCT FROM $3`,
         [source.tool, reading.key, d?.newValue ?? null],
       );
       if (!d) continue;
+      // A person already said no to exactly this change: do not ask again every day.
+      const refused = await client.query(
+        `SELECT 1 FROM changes WHERE tool = $1 AND key = $2 AND state = 'rejected' AND old_value = $3 AND new_value = $4`,
+        [source.tool, reading.key, d.oldValue, d.newValue],
+      );
+      if (refused.rowCount) continue;
       const saved = await client.query<{ state: string; reason: string | null }>(
         `INSERT INTO changes (tool, key, old_value, new_value, state, reason, first_seen_on, last_seen_on)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $7)

@@ -9,6 +9,7 @@
   "scripts": {
     "check": "node --env-file=.env src/check.ts",
     "approve": "node --env-file=.env src/approve.ts",
+    "propose": "node --env-file=.env src/propose-cli.ts",
     "probe": "node src/probe.ts",
     "compare": "node src/compare-runs.ts",
     "typecheck": "tsc --noEmit",

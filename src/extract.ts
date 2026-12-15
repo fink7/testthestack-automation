@@ -7,9 +7,9 @@ import { sha256 } from './page.ts';
 import type { Source, Watch } from './sources.ts';
 
 export const MODEL = 'claude-opus-5-5';
-const EFFORT = 'medium';
+export const EFFORT = 'medium';
 /** USD per million tokens, from the official price list (prompts up to 100K tokens). */
-const RATES: Record<string, { input: number; output: number }> = {
+export const RATES: Record<string, { input: number; output: number }> = {
   'claude-opus-5-5': { input: 4, output: 20 },
   'claude-sonnet-5-5': { input: 2, output: 10 },
   'claude-haiku-5-5': { input: 0.1, output: 0.5 },

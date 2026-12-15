@@ -65,3 +65,29 @@ CREATE TABLE IF NOT EXISTS llm_calls (
   stop_reason   text,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+
+-- Phase 4: a confirmed change gets a pull request; a person approves or rejects it.
+ALTER TABLE changes DROP CONSTRAINT IF EXISTS changes_state_check;
+ALTER TABLE changes ADD CONSTRAINT changes_state_check
+  CHECK (state IN ('seen_once', 'confirmed', 'needs_review', 'dismissed', 'pr_open', 'approved', 'rejected'));
+ALTER TABLE changes ADD COLUMN IF NOT EXISTS proposal_id bigint;
+DROP INDEX IF EXISTS one_open_change;
+CREATE UNIQUE INDEX IF NOT EXISTS one_open_change ON changes (tool, key)
+  WHERE state IN ('seen_once', 'confirmed', 'needs_review', 'pr_open');
+
+-- One pull request per tool at a time. head_sha is the exact version the person is shown and may approve.
+CREATE TABLE IF NOT EXISTS proposals (
+  id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  tool          text NOT NULL,
+  branch        text NOT NULL UNIQUE,
+  pr_number     integer,
+  pr_url        text,
+  head_sha      text,
+  state         text NOT NULL CHECK (state IN ('creating', 'open', 'merged', 'rejected', 'failed')),
+  edits         jsonb NOT NULL DEFAULT '[]',
+  manual        jsonb NOT NULL DEFAULT '[]',
+  reject_reason text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  decided_at    timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_open_proposal ON proposals (tool) WHERE state IN ('creating', 'open');
