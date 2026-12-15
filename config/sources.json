@@ -28,13 +28,21 @@
     "known": ["$59","$49"],
     "mode": "auto",
     "currency": "USD",
-    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"}],
+    "views": [{"name":"yearly billing"},{"name":"monthly billing","click":"Monthly"},{"name":"5,000 monthly billing","fill":{"label":"Subscribers","value":"2"}},{"name":"5,000 yearly billing","click":"Yearly (and save)"},{"name":"10,000 yearly billing","fill":{"label":"Subscribers","value":"3"}},{"name":"10,000 monthly billing","click":"Monthly"}],
     "section": {"start":"Pricing for","end":"Enterprise"},
     "watch": [
       {"key":"lite-1000-monthly","plan":"Lite","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"monthly billing","mustSay":"monthly billing"},
       {"key":"lite-1000-yearly","plan":"Lite","tier":"1,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"yearly billing"},
       {"key":"pro-1000-monthly","plan":"Pro","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"monthly billing","mustSay":"monthly billing"},
-      {"key":"pro-1000-yearly","plan":"Pro","tier":"1,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"yearly billing"}
+      {"key":"pro-1000-yearly","plan":"Pro","tier":"1,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"yearly billing","mustSay":"yearly billing"},
+      {"key":"lite-5000-monthly","plan":"Lite","tier":"5,000 subscribers","billing":"monthly","unit":"per month","view":"5,000 monthly billing","mustSay":"monthly billing"},
+      {"key":"lite-5000-yearly","plan":"Lite","tier":"5,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"5,000 yearly billing","mustSay":"yearly billing"},
+      {"key":"pro-5000-monthly","plan":"Pro","tier":"5,000 subscribers","billing":"monthly","unit":"per month","view":"5,000 monthly billing","mustSay":"monthly billing"},
+      {"key":"pro-5000-yearly","plan":"Pro","tier":"5,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"5,000 yearly billing","mustSay":"yearly billing"},
+      {"key":"lite-10000-monthly","plan":"Lite","tier":"10,000 subscribers","billing":"monthly","unit":"per month","view":"10,000 monthly billing","mustSay":"monthly billing"},
+      {"key":"lite-10000-yearly","plan":"Lite","tier":"10,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"10,000 yearly billing","mustSay":"yearly billing"},
+      {"key":"pro-10000-monthly","plan":"Pro","tier":"10,000 subscribers","billing":"monthly","unit":"per month","view":"10,000 monthly billing","mustSay":"monthly billing"},
+      {"key":"pro-10000-yearly","plan":"Pro","tier":"10,000 subscribers","billing":"yearly","unit":"per month when billed yearly","view":"10,000 yearly billing","mustSay":"yearly billing"}
     ]
   },
   {
@@ -120,7 +128,7 @@
     "known": ["$13","$26.50"],
     "mode": "auto",
     "currency": "USD",
-    "views": [{"name":"0-500 contacts"},{"name":"501-1,500 contacts","select":"501-1,500"},{"name":"5,001-10,000 contacts","select":"5,001-10,000"}],
+    "views": [{"name":"0-500 contacts"},{"name":"501-1,500 contacts","select":"501-1,500"},{"name":"2,501-5,000 contacts","select":"2,501-5,000"},{"name":"5,001-10,000 contacts","select":"5,001-10,000"}],
     "section": {"start":"Customize plans & offers","end":"Key Plan Features"},
     "watch": [
       {"key":"essentials-500","plan":"Essentials","tier":"0-500 contacts","billing":"monthly","unit":"per month","view":"0-500 contacts"},
@@ -129,7 +137,9 @@
       {"key":"essentials-1500","plan":"Essentials","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"},
       {"key":"standard-1500","plan":"Standard","tier":"501-1,500 contacts","billing":"monthly","unit":"per month","view":"501-1,500 contacts"},
       {"key":"essentials-10000","plan":"Essentials","tier":"5,001-10,000 contacts","billing":"monthly","unit":"per month","view":"5,001-10,000 contacts"},
-      {"key":"standard-10000","plan":"Standard","tier":"5,001-10,000 contacts","billing":"monthly","unit":"per month","view":"5,001-10,000 contacts"}
+      {"key":"standard-10000","plan":"Standard","tier":"5,001-10,000 contacts","billing":"monthly","unit":"per month","view":"5,001-10,000 contacts"},
+      {"key":"essentials-5000","plan":"Essentials","tier":"2,501-5,000 contacts","billing":"monthly","unit":"per month","view":"2,501-5,000 contacts"},
+      {"key":"standard-5000","plan":"Standard","tier":"2,501-5,000 contacts","billing":"monthly","unit":"per month","view":"2,501-5,000 contacts"}
     ]
   },
   {
@@ -138,7 +148,7 @@
     "known": ["$12","$10.80"],
     "mode": "auto",
     "currency": "USD",
-    "views": [{"name":"500 subscribers"},{"name":"1,000 subscribers","fill":{"label":"Number of subscribers","value":"1000"}}],
+    "views": [{"name":"500 subscribers"},{"name":"1,000 subscribers","fill":{"label":"Number of subscribers","value":"1000"}},{"name":"5,000 subscribers","fill":{"label":"Number of subscribers","value":"5000"}},{"name":"10,000 subscribers","fill":{"label":"Number of subscribers","value":"10000"}}],
     "section": {"start":"How many subscribers do you have?","end":"This is your launchpad!"},
     "watch": [
       {"key":"comfort-500-monthly","plan":"Comfort","tier":"500 subscribers","billing":"monthly","unit":"per month","view":"500 subscribers","mustSay":"500 subscribers"},
@@ -148,7 +158,15 @@
       {"key":"comfort-1000-monthly","plan":"Comfort","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
       {"key":"comfort-1000-yearly","plan":"Comfort","tier":"1,000 subscribers","billing":"yearly","unit":"total per year","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
       {"key":"power-1000-monthly","plan":"Power","tier":"1,000 subscribers","billing":"monthly","unit":"per month","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
-      {"key":"power-1000-yearly","plan":"Power","tier":"1,000 subscribers","billing":"yearly","unit":"total per year","view":"1,000 subscribers","mustSay":"1,000 subscribers"}
+      {"key":"power-1000-yearly","plan":"Power","tier":"1,000 subscribers","billing":"yearly","unit":"total per year","view":"1,000 subscribers","mustSay":"1,000 subscribers"},
+      {"key":"comfort-5000-monthly","plan":"Comfort","tier":"5,000 subscribers","billing":"monthly","unit":"per month","view":"5,000 subscribers","mustSay":"5,000 subscribers"},
+      {"key":"comfort-5000-yearly","plan":"Comfort","tier":"5,000 subscribers","billing":"yearly","unit":"total per year","view":"5,000 subscribers","mustSay":"5,000 subscribers"},
+      {"key":"power-5000-monthly","plan":"Power","tier":"5,000 subscribers","billing":"monthly","unit":"per month","view":"5,000 subscribers","mustSay":"5,000 subscribers"},
+      {"key":"power-5000-yearly","plan":"Power","tier":"5,000 subscribers","billing":"yearly","unit":"total per year","view":"5,000 subscribers","mustSay":"5,000 subscribers"},
+      {"key":"comfort-10000-monthly","plan":"Comfort","tier":"10,000 subscribers","billing":"monthly","unit":"per month","view":"10,000 subscribers","mustSay":"10,000 subscribers"},
+      {"key":"comfort-10000-yearly","plan":"Comfort","tier":"10,000 subscribers","billing":"yearly","unit":"total per year","view":"10,000 subscribers","mustSay":"10,000 subscribers"},
+      {"key":"power-10000-monthly","plan":"Power","tier":"10,000 subscribers","billing":"monthly","unit":"per month","view":"10,000 subscribers","mustSay":"10,000 subscribers"},
+      {"key":"power-10000-yearly","plan":"Power","tier":"10,000 subscribers","billing":"yearly","unit":"total per year","view":"10,000 subscribers","mustSay":"10,000 subscribers"}
     ]
   },
   {
