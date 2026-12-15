@@ -116,6 +116,7 @@
   {
     "tool": "mailchimp",
     "url": "https://mailchimp.com/en/pricing/marketing/?currency=USD",
+    "waitMs": 12000,
     "known": ["$13","$26.50"],
     "mode": "auto",
     "currency": "USD",
