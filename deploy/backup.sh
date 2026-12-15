@@ -20,7 +20,9 @@ docker compose -f compose.server.yml exec -T postgres pg_dump -U monitor --forma
 docker run --rm -v monitor_n8n_data:/data:ro -v "$work":/out alpine tar czf /out/n8n_data.tgz -C /data .
 tar cf - -C "$work" monitor.dump n8n_data.tgz | age -r "$BACKUP_AGE_RECIPIENT" > "$work/monitor-$stamp.tar.age"
 
-rclone copy "$work/monitor-$stamp.tar.age" "$BACKUP_REMOTE/"
+# --s3-no-head: the rclone 1.60 in Ubuntu checks the object after upload and R2
+# answers that request with 501 Not Implemented; the upload itself is fine.
+rclone copy --s3-no-head "$work/monitor-$stamp.tar.age" "$BACKUP_REMOTE/"
 rclone delete --min-age 30d "$BACKUP_REMOTE/"
 echo "backup monitor-$stamp.tar.age: $(du -h "$work/monitor-$stamp.tar.age" | cut -f1)"
 ping ""
