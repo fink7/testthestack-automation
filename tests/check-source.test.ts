@@ -162,3 +162,15 @@ test('an invented price is not stored', async () => {
   assert.equal(await count('extractions'), 0);
   assert.equal((await approveLatest(db, 'fake')).length, 0);
 });
+
+test('a change a person rejected is not raised again, a different one is', async () => {
+  await check('2026-01-01');
+  await approveLatest(db, 'fake');
+  html = pricing('$25');
+  await check('2026-01-02');
+  await db.query(`UPDATE changes SET state = 'rejected'`);
+  assert.deepEqual((await check('2026-01-03')).changes, []);
+  assert.equal(await count('changes'), 1);
+  html = pricing('$30');
+  assert.equal((await check('2026-01-04')).changes[0]?.newValue, 'USD 30.00');
+});
