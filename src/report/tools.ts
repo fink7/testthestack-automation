@@ -167,7 +167,7 @@ export const reportTools = [
       limit: z.number().int().min(1).max(25).default(10).describe('Rows. Default 10.'),
     }),
     async run({ search, now = () => new Date() }, { days, dimension, limit }) {
-      if (!search) throw new Error('Search Console is not configured (GSC_KEY_FILE).');
+      if (!search) throw new Error('Search Console is not configured (GSC_KEY_JSON).');
       const end = addDays(localDate(now()), -3);
       const start = addDays(end, -(days - 1));
       const prevEnd = addDays(start, -1);
@@ -195,7 +195,7 @@ export const reportTools = [
       limit: z.number().int().min(1).max(25).default(10),
     }),
     async run({ search, now = () => new Date() }, { days, dimension, limit }) {
-      if (!search) throw new Error('Search Console is not configured (GSC_KEY_FILE).');
+      if (!search) throw new Error('Search Console is not configured (GSC_KEY_JSON).');
       const end = addDays(localDate(now()), -3);
       const start = addDays(end, -(days - 1));
       const rows = (await search.query(start, end, dimension, 1000)).filter((r) => r.position >= 8 && r.position <= 20 && r.impressions >= 5);

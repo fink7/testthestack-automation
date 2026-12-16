@@ -52,7 +52,7 @@ export async function weeklyReport(
       },
     });
     const warning = result.verified ? '' : `> **Opozorilo:** teh številk koda ni našla v podatkih orodij: ${result.unsupported.join(', ')}. Preveri jih ročno.\n\n`;
-    const footer = `\n\n---\n\n_Samodejno poročilo (${result.steps} klicev modela, $${result.costUsd.toFixed(2)}). Orodja: ${[...new Set(result.toolCalls.map((t) => t.name))].join(', ')}._\n`;
+    const footer = `\n\n---\n\n_Samodejno poročilo. Klici modela: ${result.steps}, strošek: $${result.costUsd.toFixed(2)}. Orodja: ${[...new Set(result.toolCalls.map((t) => t.name))].join(', ')}._\n`;
     const file = warning + result.markdown + footer;
     const url = saver ? await saver.putFile(`reports/analitika/${date}-tedensko.md`, file, `Weekly report ${date}`) : null;
     await db.query(

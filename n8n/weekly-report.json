@@ -72,7 +72,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nif (r.busy) return [{ json: { telegram: { text: '📊 Weekly report skipped: the worker was busy with ' + r.busy + '. Run it again in n8n.' } } }];\nconst head = '📊 Tedensko poročilo ' + r.date + (r.verified ? '' : '\\n⚠️ Številke brez vira: ' + r.unsupported.join(', ') + ' (preveri ročno)');\nconst text = head + '\\n\\n' + r.summary.replace(/\\*\\*/g, '') + (r.url ? '\\n\\nCelo poročilo: ' + r.url : '') + '\\n($' + r.costUsd.toFixed(2) + ', ' + r.steps + ' klicev)';\nreturn [{ json: { telegram: { text: text.slice(0, 4000), disable_web_page_preview: true } } }];"
+        "jsCode": "const r = $input.first().json;\nif (r.busy) return [{ json: { telegram: { text: '📊 Weekly report skipped: the worker was busy with ' + r.busy + '. Run it again in n8n.' } } }];\nconst head = '📊 Tedensko poročilo ' + r.date + (r.verified ? '' : '\\n⚠️ Številke brez vira: ' + r.unsupported.join(', ') + ' (preveri ročno)');\nconst text = head + '\\n\\n' + r.summary.replace(/\\*\\*/g, '') + (r.url ? '\\n\\nCelo poročilo: ' + r.url : '') + '\\n($' + r.costUsd.toFixed(2) + ', klici modela: ' + r.steps + ')';\nreturn [{ json: { telegram: { text: text.slice(0, 4000), disable_web_page_preview: true } } }];"
       }
     },
     {
