@@ -32,6 +32,9 @@ services:
       # The password must be URL-safe (letters and digits) for this line.
       DATABASE_URL: postgres://monitor:${POSTGRES_PASSWORD}@postgres:5432/monitor
       WORKER_HOST: 0.0.0.0
+    # Search Console key for the weekly report (secrets/ is git-ignored, chmod 600 on the server).
+    volumes:
+      - ./secrets:/app/secrets:ro
     # Chromium needs more shared memory than Docker's default 64 MB.
     shm_size: 1gb
     healthcheck:

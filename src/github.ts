@@ -114,6 +114,23 @@ export class GitHub implements SiteRepo {
     await this.call('PATCH', `/pulls/${number}`, { state: 'closed' });
   }
 
+  /**
+   * Writes one file straight to main. Only for files the website build ignores (the weekly report under
+   * reports/): a push to main deploys the site only when site/ or deploy/ changes.
+   */
+  async putFile(path: string, content: string, message: string): Promise<string> {
+    if (!path.startsWith('reports/')) throw new Error(`putFile writes only under reports/, not ${path}`);
+    const url = `/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    let sha: string | undefined;
+    try {
+      sha = (await this.call<{ sha: string }>('GET', `${url}?ref=main`)).sha;
+    } catch (e) {
+      if (!(e instanceof GitHubError) || e.status !== 404) throw e;
+    }
+    const r = await this.call<{ content: { html_url: string } }>('PUT', url, { message, content: Buffer.from(content).toString('base64'), branch: 'main', ...(sha ? { sha } : {}) });
+    return r.content.html_url;
+  }
+
   async deleteBranch(branch: string) {
     try {
       await this.call('DELETE', `/git/refs/heads/${branch}`);

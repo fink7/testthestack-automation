@@ -9,3 +9,5 @@ __pycache__/
 .pytest_cache/
 # machine-specific trusted certificates (antivirus HTTPS inspection)
 certs/
+# Search Console service account key (server only)
+secrets/

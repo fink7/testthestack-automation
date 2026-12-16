@@ -242,7 +242,20 @@ return [{ json: { telegram: {
   telegram('Send to Telegram', 'sendMessage', [660, 0]),
 ], [...connect('Monday 08:00', 'Update check dates', 'Write message', 'Send to Telegram'), ['Run now', 'Update check dates']]);
 
-for (const wf of [daily, approval, errors, weekly]) {
+// Monday 09:00, after weekly-dates: the agent writes the report; Telegram gets the summary and the link.
+const report = workflow('ttsWeeklyReport1', 'weekly-report', [
+  schedule('Monday 09:00', '0 9 * * 1', [0, 0]),
+  manual([0, 200]),
+  worker('Write report', '/weekly-report', [220, 0], undefined, 15 * 60_000),
+  code('Write message', [440, 0], `const r = $input.first().json;
+if (r.busy) return [{ json: { telegram: { text: '📊 Weekly report skipped: the worker was busy with ' + r.busy + '. Run it again in n8n.' } } }];
+const head = '📊 Tedensko poročilo ' + r.date + (r.verified ? '' : '\\n⚠️ Številke brez vira: ' + r.unsupported.join(', ') + ' (preveri ročno)');
+const text = head + '\\n\\n' + r.summary.replace(/\\*\\*/g, '') + (r.url ? '\\n\\nCelo poročilo: ' + r.url : '') + '\\n($' + r.costUsd.toFixed(2) + ', ' + r.steps + ' klicev)';
+return [{ json: { telegram: { text: text.slice(0, 4000), disable_web_page_preview: true } } }];`),
+  telegram('Send to Telegram', 'sendMessage', [660, 0]),
+], [...connect('Monday 09:00', 'Write report', 'Write message', 'Send to Telegram'), ['Run now', 'Write report']]);
+
+for (const wf of [daily, approval, errors, weekly, report]) {
   await writeFile(new URL(`../n8n/${wf.name}.json`, import.meta.url), `${JSON.stringify(wf, null, 2)}\n`);
   console.log(`n8n/${wf.name}.json`);
 }

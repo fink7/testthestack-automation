@@ -9,6 +9,7 @@ import { GitHub } from './github.ts';
 import { proposeWithClaude } from './propose.ts';
 import { approveProposal, rejectProposal } from './proposals.ts';
 import { weeklyDates } from './weekly.ts';
+import { weeklyReport } from './report/weekly-report.ts';
 
 const { WORKER_TOKEN, WORKER_HOST = '127.0.0.1', WORKER_PORT = '8787', PAUSED } = process.env;
 if (!WORKER_TOKEN || WORKER_TOKEN.length < 24) throw new Error('Set WORKER_TOKEN in .env to a random string of at least 24 characters.');
@@ -63,6 +64,10 @@ const routes: [string, RegExp, (m: RegExpMatchArray, b: Record<string, unknown>)
   ['POST', /^\/weekly-dates$/, async () => {
     if (!repo) return [503, { error: 'GITHUB_TOKEN is not set' }];
     const r = await exclusive('weekly-dates', () => weeklyDates(db, repo));
+    return ['busy' in r ? 409 : 200, r];
+  }],
+  ['POST', /^\/weekly-report$/, async (_m, b) => {
+    const r = await exclusive('weekly-report', () => weeklyReport(db, repo, { force: b.force === true }));
     return ['busy' in r ? 409 : 200, r];
   }],
 ];

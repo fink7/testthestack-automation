@@ -20,10 +20,13 @@
     "eval:build": "node --env-file=.env src/eval-build.ts",
     "eval:run": "node --env-file=.env src/eval-run.ts",
     "eval:score": ".venv\\Scripts\\python evals/score.py",
-    "eval:test": ".venv\\Scripts\\python -m pytest -q evals"
+    "eval:test": ".venv\\Scripts\\python -m pytest -q evals",
+    "report": "node --env-file=.env src/report-cli.ts",
+    "mcp": "node --env-file-if-exists=.env src/mcp.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "pg": "^8.23.1",
     "playwright": "^1.66.0",
     "robots-parser": "^3.1.2",

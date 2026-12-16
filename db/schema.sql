@@ -91,3 +91,17 @@ CREATE TABLE IF NOT EXISTS proposals (
   decided_at    timestamptz
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_proposal ON proposals (tool) WHERE state IN ('creating', 'open');
+
+-- Phase 7: one weekly report per day. A second run the same day returns the stored one instead of paying again.
+CREATE TABLE IF NOT EXISTS reports (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  report_date date NOT NULL UNIQUE,
+  markdown    text NOT NULL,
+  verified    boolean NOT NULL,
+  unsupported jsonb NOT NULL DEFAULT '[]',
+  tool_calls  jsonb NOT NULL DEFAULT '[]',
+  steps       integer NOT NULL,
+  cost_usd    numeric(10, 6) NOT NULL,
+  saved_url   text,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
