@@ -1,5 +1,6 @@
 // Google Search Console, read with a service account that the property lists as a Restricted user.
-// Only the read-only scope is requested. The key file stays on the server (path in GSC_KEY_FILE), never in Git.
+// Only the read-only scope is requested. The key is in .env as base64 (GSC_KEY_JSON) or, on a laptop, a file
+// outside Git (GSC_KEY_FILE). It never goes into the repository.
 import { createSign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
@@ -24,13 +25,14 @@ export class SearchConsole implements SearchSource {
   }
 
   static async fromEnv(): Promise<SearchConsole | null> {
-    const { GSC_KEY_FILE, GSC_SITE = 'sc-domain:testthestack.com' } = process.env;
-    if (!GSC_KEY_FILE) return null;
+    const { GSC_KEY_JSON, GSC_KEY_FILE, GSC_SITE = 'sc-domain:testthestack.com' } = process.env;
+    if (!GSC_KEY_JSON && !GSC_KEY_FILE) return null;
     try {
-      return new SearchConsole(JSON.parse(await readFile(GSC_KEY_FILE, 'utf8')), GSC_SITE);
+      const raw = GSC_KEY_JSON ? Buffer.from(GSC_KEY_JSON, 'base64').toString('utf8') : await readFile(GSC_KEY_FILE!, 'utf8');
+      return new SearchConsole(JSON.parse(raw), GSC_SITE);
     } catch (e) {
-      // A missing key leaves the other tools working; the Search Console tools then say it is not configured.
-      console.error(`Search Console key ${GSC_KEY_FILE} not readable: ${(e as Error).message}`);
+      // A broken key leaves the other tools working; the Search Console tools then say it is not configured.
+      console.error(`Search Console key not readable: ${(e as Error).message}`);
       return null;
     }
   }
