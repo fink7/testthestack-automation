@@ -33,7 +33,8 @@ What the owner does (accounts, payments, keys): create the VPS with an SSH key, 
 6. Cron (`crontab -e` as `monitor`): `30 3 * * * /home/monitor/testthestack-automation/deploy/backup.sh >> /home/monitor/backup.log 2>&1`
    Test a backup without touching the live stack (the key goes over SSH as stdin and never lands on the server):
    `ssh monitor@SERVER "cd testthestack-automation && RESTORE_PROJECT=restoretest deploy/restore.sh /dev/stdin" < monitor-backup.key`, compare the row counts and `n8n list:workflow` with the live stack, then `docker compose -p restoretest -f compose.server.yml down -v && docker volume rm restoretest_n8n_data`.
-7. n8n editor from your computer: `ssh -N -L 5678:127.0.0.1:5678 monitor@SERVER`, then http://localhost:5678.
+7. Phase 7: the weekly report needs `D1_READ_TOKEN` and `GSC_KEY_JSON` in `.env` (see `.env.example`), then `docker compose -f compose.server.yml up -d worker`. Import and activate `weekly-report` like the others. To run a workflow from the command line while n8n is running, give the CLI another task broker port: `docker exec -e N8N_RUNNERS_BROKER_PORT=5690 monitor-n8n-1 n8n execute --id=ttsWeeklyReport1`.
+8. n8n editor from your computer: `ssh -N -L 5678:127.0.0.1:5678 monitor@SERVER`, then http://localhost:5678.
 
 ## Done when
 

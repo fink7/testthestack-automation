@@ -63,6 +63,7 @@ Monthly cost and time from a real price change to a published fix will be added 
 - **The model was chosen by an evaluation, not by habit.** Opus 5.5 was the only model that met every goal (table below). It costs more per call, but it is called rarely, and every false alarm costs a person's time.
 - **Proposed edits pass a guard.** An edit may only replace an old price with its new one (or a value code derived) inside one paragraph, row or field. Sentences that record a test, a checkout or a date stay as written; those become a checklist in the pull request.
 - **Approval is idempotent.** The button carries the commit SHA the person saw. The worker merges only that SHA, only with a green build, under a row lock, so a double tap merges once and a branch that moved cannot be merged.
+- **The report agent picks its data, code owns every number.** Seven read-only tools return totals, changes in % and the previous period already computed; after the agent writes, code checks that every number in the text appears in a tool result and gives it one round to fix the rest.
 - **n8n orchestrates, code does the work.** Schedules, retries, Telegram and error alerts are in n8n where they are easy to see and change; reading, verification and Git operations are in tested TypeScript.
 
 ## Limits
@@ -81,8 +82,8 @@ Monthly cost and time from a real price change to a published fix will be added 
 
 ## Roadmap
 
-- Phase 6: a small VPS with Docker, a Telegram webhook behind Cloudflare Tunnel, backups.
-- Phase 7: an MCP server so Claude can query runs and prices, and a weekly report.
+- Phase 6 (done): a VPS with Docker, encrypted backups, an outside monitor; Telegram stays on long polling.
+- Phase 7 (done, in its first weeks): a read-only MCP server and a weekly report agent, see [Weekly report and MCP server](#weekly-report-and-mcp-server).
 - Phase 8: a separate small project: enquiry form → Claude → HubSpot → draft reply → approval.
 
 ---
@@ -155,6 +156,36 @@ npm run n8n:build                # writes n8n/*.json from scripts/build-n8n.ts; 
 Telegram buttons are read by long polling, so nothing on this computer is reachable from the internet. On a server (phase 6) a webhook behind Cloudflare Tunnel replaces it.
 
 A note from setting it up: the antivirus on the development computer inspects HTTPS and signs it with its own root certificate. Windows trusts it, the n8n container did not, so calls to Telegram and GitHub failed with "unable to verify the first certificate". The fix is to give the container that public root certificate (`certs/local-ca.pem`, `NODE_EXTRA_CA_CERTS`), not to switch verification off.
+
+## Weekly report and MCP server
+
+Seven read-only tools in `src/report/tools.ts`, used in two ways:
+
+| Tool | Source |
+|---|---|
+| `price_changes`, `watched_prices`, `monitor_health`, `llm_costs` | the monitor's Postgres |
+| `affiliate_clicks` | Cloudflare D1, where the website's Worker counts clicks on /go/ links |
+| `search_performance`, `search_near_first_page` | Google Search Console API |
+
+**MCP server** (`src/mcp.ts`, stdio). It runs inside the worker container and Claude Code reaches it through SSH, so no port is opened:
+
+```json
+{ "command": "ssh", "args": ["-T", "monitor@SERVER", "docker exec -i monitor-worker-1 node src/mcp.ts"] }
+```
+
+Then questions like "what got more expensive this month?" or "which pages bring affiliate clicks?" are answered from the live data.
+
+**Weekly report agent** (`src/report/agent.ts`). On Monday at 09:00 n8n calls the worker; Claude decides which tools to call (in parallel where it can), answers six standing questions (prices, monitor health, cost, clicks, Google, at most three actions) and writes the report in Slovenian. The loop is written by hand, not with the SDK's tool runner, because the loop is where the limits live:
+
+- **read-only by construction:** fixed SQL with bound parameters in read-only transactions with a 10 s timeout, a D1 token with read permission only, the Search Console read-only scope;
+- **at most 10 model calls and $0.75 per report**, checked after every call;
+- **number check:** every number in the text must appear in a tool result (rounding allowed). Numbers that do not are sent back once; if they remain, the report is still delivered, marked unverified, with the numbers listed;
+- **refusals and cut-off answers are errors**, which n8n reports in Telegram, never an empty report;
+- **one report per day:** a second run returns the stored one without a new model call.
+
+The report is stored in Postgres, saved in the website repository under `reports/analitika/` (outside the site build, so nothing is deployed) and its summary goes to Telegram. First run, 2026-12-16, without click and Search Console data yet: 2 model calls, $0.10, every number verified.
+
+**What the number check does not catch:** a number that exists in the data but is used for something else ("4 packages" passes because a 4 appears elsewhere). It stops invented and miscalculated numbers, not every wrong sentence; the summary still gets a human read.
 
 ## Evaluation
 
