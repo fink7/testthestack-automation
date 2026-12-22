@@ -5,7 +5,7 @@
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import type { Source } from '../sources.ts';
-import { countBy, splitBursts, type ClickSource } from './clicks.ts';
+import { countBy, splitBursts, type Click, type ClickSource } from './clicks.ts';
 import type { SearchRow, SearchSource } from './search-console.ts';
 
 export interface ToolDeps {
@@ -134,7 +134,7 @@ export const reportTools = [
   }),
   tool({
     name: 'affiliate_clicks',
-    description: 'Outbound affiliate clicks on testthestack.com/go/<tool>/ in the period and the period before it. Bursts (5+ clicks within 60 s, almost always bots) are counted apart and left out of the real numbers. By tool and by the page the click came from.',
+    description: 'Outbound affiliate clicks on testthestack.com/go/<tool>/ in the period and the period before it. Bursts (5+ clicks within 60 s, almost always bots) are counted apart. confirmed = a browser followed a link on one of our pages; only these are reliable, and the tables by tool, page and placement on the page contain only these. unconfirmed = mostly bots, a few visitors who hide where they came from. before_check = clicks from before the website started checking (December 2026), quality unknown: never present them as real clicks, and do not read a rise in confirmed clicks as growth while the previous period still contains them.',
     input: z.object({ days: days(90, 7), limit: z.number().int().min(1).max(30).default(15).describe('Rows per table. Default 15.') }),
     async run({ clicks, now = () => new Date() }, { days, limit }) {
       if (!clicks) throw new Error('Click data is not configured (D1_READ_TOKEN, CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID).');
@@ -143,18 +143,26 @@ export const reportTools = [
       const before = new Date(end.getTime() - 2 * days * 86_400_000);
       const iso = (d: Date) => d.toISOString().slice(0, 19) + 'Z';
       const { real, burst } = splitBursts(await clicks.since(iso(before)));
-      const cur = real.filter((c) => c.ts >= iso(start));
-      const prev = real.filter((c) => c.ts < iso(start));
+      const inPeriod = real.filter((c) => c.ts >= iso(start));
+      const beforePeriod = real.filter((c) => c.ts < iso(start));
+      const isConfirmed = (c: Click) => c.confirmed === 1;
+      const cur = inPeriod.filter(isConfirmed);
+      const prev = beforePeriod.filter(isConfirmed);
+      const unchecked = (list: Click[]) => list.filter((c) => c.confirmed == null).length;
       const prevByTool = new Map(countBy(prev, (c) => c.tool).map((x) => [x.name, x.clicks]));
       return {
         period: { from: iso(start), to: iso(end), days },
-        real_clicks: cur.length,
-        real_clicks_previous_period: prev.length,
-        change_pct: pctChange(cur.length, prev.length),
+        confirmed_clicks: cur.length,
+        confirmed_clicks_previous_period: prev.length,
+        // No percentage while either period still has unchecked clicks: it would compare different things.
+        change_pct: unchecked(inPeriod) || unchecked(beforePeriod) ? null : pctChange(cur.length, prev.length),
+        unconfirmed_clicks: inPeriod.filter((c) => c.confirmed === 0).length,
+        before_check_clicks: unchecked(inPeriod),
+        before_check_clicks_previous_period: unchecked(beforePeriod),
         bot_burst_clicks: burst.filter((c) => c.ts >= iso(start)).length,
-        clicks_without_source_page: cur.filter((c) => !c.page).length,
         by_tool: countBy(cur, (c) => c.tool).slice(0, limit).map((x) => ({ tool: x.name, clicks: x.clicks, previous_period: prevByTool.get(x.name) ?? 0 })),
         by_page: countBy(cur, (c) => c.page || '(unknown)').slice(0, limit).map((x) => ({ page: x.name, clicks: x.clicks })),
+        by_placement: countBy(cur, (c) => c.placement || '(unknown)').map((x) => ({ placement: x.name, clicks: x.clicks })),
       };
     },
   }),

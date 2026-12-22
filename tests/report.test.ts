@@ -11,7 +11,7 @@ import type { SearchSource } from '../src/report/search-console.ts';
 import { runTool, type ToolDeps } from '../src/report/tools.ts';
 
 const NOW = new Date('2026-12-21T07:00:00Z');
-const click = (ts: string, tool: string, page: string | null = '/kit-pricing/'): Click => ({ ts, tool, page });
+const click = (ts: string, tool: string, page: string | null = '/kit-pricing/', confirmed: number | null = 1): Click => ({ ts, tool, page, confirmed, placement: confirmed ? 'verdict' : null });
 
 test('numbers in Slovenian and English formats', () => {
   const found = numbersInText('Prikazi 2.670, pozicija 57,7, CTR 0,04 %, $1,234 in 12. 12. 2026\n1. seznam\n[link](https://x.com/a-2025)');
@@ -44,15 +44,29 @@ test('affiliate_clicks compares with the period before', async () => {
   const r = await runTool(deps({ clicks: fakeClicks([
     click('2026-12-10T09:00:00Z', 'kit'),
     click('2026-12-18T09:00:00Z', 'kit'),
-    click('2026-12-19T09:00:00Z', 'beehiiv', null),
+    click('2026-12-19T09:00:00Z', 'beehiiv'),
+    click('2026-12-19T10:00:00Z', 'wix', null, 0),
   ]) }), 'affiliate_clicks', { days: 7 });
   assert.ok(r.ok);
-  const x = r.result as { real_clicks: number; real_clicks_previous_period: number; change_pct: number; clicks_without_source_page: number; by_tool: { tool: string; previous_period: number }[] };
-  assert.equal(x.real_clicks, 2);
-  assert.equal(x.real_clicks_previous_period, 1);
+  const x = r.result as { confirmed_clicks: number; confirmed_clicks_previous_period: number; change_pct: number; unconfirmed_clicks: number; by_tool: { tool: string; previous_period: number }[]; by_placement: unknown };
+  assert.equal(x.confirmed_clicks, 2);
+  assert.equal(x.confirmed_clicks_previous_period, 1);
   assert.equal(x.change_pct, 100);
-  assert.equal(x.clicks_without_source_page, 1);
+  assert.equal(x.unconfirmed_clicks, 1);
+  assert.ok(!x.by_tool.some((t) => t.tool === 'wix'));
+  assert.deepEqual(x.by_placement, [{ placement: 'verdict', clicks: 2 }]);
   assert.deepEqual(x.by_tool.find((t) => t.tool === 'kit')?.previous_period, 1);
+});
+
+test('clicks from before the check are counted apart and give no percentage', async () => {
+  const old: Click = { ts: '2026-12-12T09:00:00Z', tool: 'kit', page: '/' }; // row without the new columns
+  const r = await runTool(deps({ clicks: fakeClicks([old, click('2026-12-18T09:00:00Z', 'kit')]) }), 'affiliate_clicks', { days: 7 });
+  assert.ok(r.ok);
+  const x = r.result as Record<string, unknown>;
+  assert.equal(x.confirmed_clicks, 1);
+  assert.equal(x.confirmed_clicks_previous_period, 0);
+  assert.equal(x.before_check_clicks_previous_period, 1);
+  assert.equal(x.change_pct, null);
 });
 
 test('search periods end 3 days ago and do not overlap', async () => {

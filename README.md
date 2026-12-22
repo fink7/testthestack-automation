@@ -164,7 +164,7 @@ Seven read-only tools in `src/report/tools.ts`, used in two ways:
 | Tool | Source |
 |---|---|
 | `price_changes`, `watched_prices`, `monitor_health`, `llm_costs` | the monitor's Postgres |
-| `affiliate_clicks` | Cloudflare D1, where the website's Worker counts clicks on /go/ links |
+| `affiliate_clicks` | Cloudflare D1, where the website's Worker counts clicks on /go/ links and marks which ones look like a real browser click |
 | `search_performance`, `search_near_first_page` | Google Search Console API |
 
 **MCP server** (`src/mcp.ts`, stdio). It runs inside the worker container and Claude Code reaches it through SSH, so no port is opened:

@@ -9,7 +9,7 @@ Answer these standing questions, each under its own heading:
 1. **Cene**: Did any real price change on a pricing page in the last 7 days, and is anything waiting for the owner's decision (open changes, pull requests)? Leave out changes marked is_test, or mention them in one line as tests.
 2. **Nadzor cen**: Did the monitor run every day? Which pages had problems, and which pages does a person still check by hand?
 3. **Stroški**: Claude API spend in the last 7 days and this month, against the monthly target and limit.
-4. **Affiliate kliki**: Real clicks in the last 7 days against the 7 days before, which tools and which pages brought them, and how many clicks were left out as bot bursts.
+4. **Affiliate kliki**: Confirmed clicks in the last 7 days against the 7 days before, and which tools, pages and placements brought them. Then, in one line, what is not counted as real: unconfirmed clicks, clicks from before the check and bot bursts.
 5. **Google**: Clicks, impressions, CTR and average position against the period before; the pages with the most impressions; queries or pages close to the first page (search_near_first_page).
 6. **Predlogi**: At most 3 concrete actions for this week, most revenue potential first. Each one names the number from this report that it rests on. Only actions the owner can do: improve or extend an article, request indexing, check a price by hand, approve or reject a pull request, look into a failing page.
 

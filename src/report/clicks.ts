@@ -2,7 +2,11 @@
 // Read through the D1 REST API with a token that has D1 Read only. The SQL is fixed here; nothing from the
 // model or the MCP client is put into it except a whole number of days, passed as a parameter.
 
-export interface Click { ts: string; tool: string; page: string | null }
+/**
+ * confirmed: 1 = a browser followed a link on one of the site's pages, 0 = the request doesn't look like that,
+ * missing or null = counted before the website started checking (its migration 0002). placement: which link on the page.
+ */
+export interface Click { ts: string; tool: string; page: string | null; placement?: string | null; confirmed?: number | null }
 
 export interface ClickSource {
   /** Clicks with ts >= since (ISO time), oldest first. */
@@ -26,7 +30,8 @@ export class D1Clicks implements ClickSource {
     const res = await fetch(this.url, {
       method: 'POST',
       headers: { authorization: `Bearer ${this.token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ sql: 'SELECT ts, tool, page FROM clicks WHERE ts >= ?1 ORDER BY ts', params: [since] }),
+      // * instead of names: placement and confirmed don't exist until the website's migration 0002 is applied.
+      body: JSON.stringify({ sql: 'SELECT * FROM clicks WHERE ts >= ?1 ORDER BY ts', params: [since] }),
       signal: AbortSignal.timeout(20_000),
     });
     const body = (await res.json()) as { success: boolean; errors?: { message: string }[]; result?: { results?: Click[] }[] };
