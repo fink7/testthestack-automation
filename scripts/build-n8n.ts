@@ -176,11 +176,16 @@ const from = $('Which button').item.json;
 const d = $json.decision;
 const done = ['merged', 'already_merged', 'rejected', 'already_rejected', 'outdated', 'not_found'].includes(d);
 return { json: { d, done, from, telegram: { callback_query_id: from.callbackId, text: texts[d] ?? d } } };`, true),
-  telegram('Show answer', 'answerCallbackQuery', [1320, -100]),
+  // Telegram takes this pop-up only for a few seconds after the press, and the poll can pick a press up later than that.
+  // The result is also written into the chat, so a late pop-up is neither retried nor reported, and never stops the run.
+  { ...telegram('Show answer', 'answerCallbackQuery', [1320, -100]), retryOnFail: false, onError: 'continueRegularOutput' },
   code('Final message', [1320, 100], `return $input.all().flatMap(({ json }) => {
   const out = [];
   if (json.done && json.from.messageId) out.push({ json: { method: 'editMessageText', telegram: {
     message_id: json.from.messageId, text: (json.from.original ?? '') + '\\n\\n' + json.telegram.text, disable_web_page_preview: true } } });
+  // Not decided yet, so the buttons stay; the pop-up alone could be lost.
+  if (!json.done) out.push({ json: { method: 'sendMessage', telegram: {
+    text: json.telegram.text, reply_parameters: { message_id: json.from.messageId } } } });
   if (json.d === 'rejected') out.push({ json: { method: 'sendMessage', telegram: {
     text: 'Why was #' + json.from.id + ' rejected? Reply to this message (optional). The reason goes into the evaluation cases.',
     reply_markup: { force_reply: true } } } });

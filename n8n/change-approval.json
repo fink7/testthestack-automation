@@ -356,9 +356,10 @@
           "timeout": 20000
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 3,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "final-message",
@@ -370,7 +371,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "return $input.all().flatMap(({ json }) => {\n  const out = [];\n  if (json.done && json.from.messageId) out.push({ json: { method: 'editMessageText', telegram: {\n    message_id: json.from.messageId, text: (json.from.original ?? '') + '\\n\\n' + json.telegram.text, disable_web_page_preview: true } } });\n  if (json.d === 'rejected') out.push({ json: { method: 'sendMessage', telegram: {\n    text: 'Why was #' + json.from.id + ' rejected? Reply to this message (optional). The reason goes into the evaluation cases.',\n    reply_markup: { force_reply: true } } } });\n  return out;\n});"
+        "jsCode": "return $input.all().flatMap(({ json }) => {\n  const out = [];\n  if (json.done && json.from.messageId) out.push({ json: { method: 'editMessageText', telegram: {\n    message_id: json.from.messageId, text: (json.from.original ?? '') + '\\n\\n' + json.telegram.text, disable_web_page_preview: true } } });\n  // Not decided yet, so the buttons stay; the pop-up alone could be lost.\n  if (!json.done) out.push({ json: { method: 'sendMessage', telegram: {\n    text: json.telegram.text, reply_parameters: { message_id: json.from.messageId } } } });\n  if (json.d === 'rejected') out.push({ json: { method: 'sendMessage', telegram: {\n    text: 'Why was #' + json.from.id + ' rejected? Reply to this message (optional). The reason goes into the evaluation cases.',\n    reply_markup: { force_reply: true } } } });\n  return out;\n});"
       }
     },
     {
