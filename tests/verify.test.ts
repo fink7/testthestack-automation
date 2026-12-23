@@ -77,14 +77,27 @@ test('a renewal price needs its own evidence', () => {
   assert.equal(reason(monthly, { renewal_amount: 60, renewal_quote: null }), 'renewal quote is not on the page');
 });
 
+const old: Found = { key: 'k', status: 'found', amount: 20, currency: 'USD', isPromo: false, renewalAmount: null, quote: '' };
+
 test('unusual changes go to a person', () => {
-  const old: Found = { key: 'k', status: 'found', amount: 20, currency: 'USD', isPromo: false, renewalAmount: null, quote: '' };
   assert.equal(diff(old, { ...old, quote: 'other words, same price' }), null);
   assert.deepEqual(diff(old, { ...old, amount: 25 }), { oldValue: 'USD 20.00', newValue: 'USD 25.00', review: null });
   assert.equal(diff(old, { ...old, amount: 31 })?.review, 'changed by more than 50%');
   assert.equal(diff(old, { ...old, currency: 'EUR' })?.review, 'different currency');
   assert.equal(diff(old, { key: 'k', status: 'not_found' })?.review, 'price disappeared from the page');
-  assert.equal(diff(old, { ...old, isPromo: true })?.newValue, 'USD 20.00 (promo)');
+});
+
+test('an offer label over the same price is not a change, a lower price or a new renewal price is', () => {
+  assert.equal(diff(old, { ...old, isPromo: true }), null);
+  assert.equal(diff({ ...old, isPromo: true }, old), null);
+  assert.equal(diff(old, { ...old, isPromo: true, amount: 15 })?.newValue, 'USD 15.00 (promo)');
+  assert.equal(diff(old, { ...old, isPromo: true, renewalAmount: 25 })?.newValue, 'USD 20.00 (promo), renews at 25.00');
+});
+
+test('the same number in the other currency is ignored only where the page switches between them', () => {
+  assert.equal(diff(old, { ...old, currency: 'EUR' }, true), null);
+  assert.equal(diff(old, { ...old, currency: 'EUR', amount: 22 }, true)?.review, 'different currency');
+  assert.equal(diff(old, { ...old, amount: 25 }, true)?.newValue, 'USD 25.00');
 });
 
 test('only the pricing section is kept, and a changed layout is noticed', () => {

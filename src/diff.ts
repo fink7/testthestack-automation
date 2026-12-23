@@ -11,10 +11,15 @@ export function describe(r: Reading): string {
 
 export type Difference = null | { oldValue: string; newValue: string; review: string | null };
 
-/** review = why a person must look at it before anything is proposed; null = an ordinary price change. */
-export function diff(approved: Found, now: Reading): Difference {
+/**
+ * review = why a person must look at it before anything is proposed; null = an ordinary price change.
+ * An offer label that comes or goes over the same price is not a change: no article has anything to correct.
+ * anyCurrency: see Source.anyCurrency.
+ */
+export function diff(approved: Found, now: Reading, anyCurrency = false): Difference {
+  const price = (r: Found) => describe({ ...r, isPromo: false, currency: anyCurrency ? '' : r.currency });
+  if (now.status === 'found' && price(now) === price(approved)) return null;
   const [oldValue, newValue] = [describe(approved), describe(now)];
-  if (oldValue === newValue) return null;
   let review: string | null = null;
   if (now.status === 'not_found') review = 'price disappeared from the page';
   else if (now.status === 'rejected') review = now.reason;

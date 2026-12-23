@@ -6,11 +6,11 @@ First run: December 14, 2026, from Slovenia, with headless Chromium (Playwright)
 
 | Tool | Mode | Currency seen | Published prices found | Notes |
 |---|---|---|---|---|
-| ActiveCampaign | auto | USD | yes | |
+| ActiveCampaign | auto | USD | yes | shows "--" until the prices load; the reader waits for them (since 2026-12-23) |
 | Ahrefs | auto | EUR | EUR yes, USD not shown | |
 | beehiiv | auto | USD | yearly yes | monthly price needs a click on the billing toggle |
 | Brevo | auto | USD | yes | official `pricing.md`; it says "generated on 2026-09-29", so check its age on every run |
-| Framer | auto | USD | yes | showed EUR until 2026-12-14; since 2026-12-15 USD from Slovenia and from the server, baseline re-approved |
+| Framer | auto | USD | yes | showed EUR until 2026-12-14; since 2026-12-15 USD on some visits and EUR on others, always the same number, so only the number is compared (`anyCurrency`) |
 | Hostinger | auto | USD | yes | |
 | Jasper | auto | USD | yes | |
 | Kit | auto | USD | yearly yes | monthly price needs a click |
@@ -22,7 +22,7 @@ First run: December 14, 2026, from Slovenia, with headless Chromium (Playwright)
 | Substack | auto | % | yes | "keep 90%"; the help center article is behind bot protection |
 | Surfer | auto | EUR | yes | |
 | systeme.io | auto | USD | monthly yes | yearly price needs a click |
-| Wix | auto | USD | USD yes, EUR not shown | |
+| Wix | auto | USD | USD yes, EUR not shown | the "Offer valid until ..." line comes and goes over unchanged prices; sales show only inside an account, so check those by hand |
 | Bluehost | **manual** | – | – | `robots.txt` request returns 403, so we don't load the page |
 | Squarespace | **manual** | EUR | no | shows automated sessions different prices, see below |
 

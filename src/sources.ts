@@ -41,11 +41,13 @@ export interface Source {
   mode: 'auto' | 'manual';
   /** Currency the page shows to us in Europe. Never converted. */
   currency: string | null;
+  /** The page shows the same number in dollars on one visit and in euros on the next (Framer: $10, €10). Only the number counts. */
+  anyCurrency?: boolean;
   views?: View[];
   /** Lines between which the prices are. Everything else (banners, menus, testimonials) is ignored. */
   section?: { start: string; end: string };
   watch?: Watch[];
-  /** Time for client-side prices to load. */
+  /** Time for client-side prices to load. A page that still shows "--" for a price then gets up to three times as long again. */
   waitMs?: number;
 }
 

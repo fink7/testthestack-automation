@@ -7,6 +7,8 @@ import type { Source, View } from './sources.ts';
 const AGENT = 'TestTheStackPriceMonitor';
 const CHALLENGE = /just a moment|verify you are human|access denied|are you a robot|captcha|unusual traffic|attention required/i;
 const MAX_LENGTH = 120_000;
+/** Shown while the real price is still on its way, e.g. "Starts at -- / Month" on ActiveCampaign. */
+const NOT_LOADED = /^--+$/m;
 
 export const isChallenge = (title: string, text: string) =>
   CHALLENGE.test(title) || (text.length < 1_500 && CHALLENGE.test(text));
@@ -72,17 +74,25 @@ export async function readPage(browser: Browser, source: Source): Promise<string
     const page = await context.newPage();
     const res = await page.goto(source.url, { waitUntil: 'domcontentloaded', timeout: 45_000 });
     if (!res?.ok()) throw new UnreadablePage(`HTTP ${res?.status() ?? 'no response'}`);
-    await page.waitForTimeout(source.waitMs ?? 6_000);
+    const waitMs = source.waitMs ?? 6_000;
+    await page.waitForTimeout(waitMs);
 
     const parts: string[] = [];
     let previous = '';
     for (const view of source.views ?? [{ name: 'default' }]) {
       const acted = await act(page, view);
       if (acted) await page.waitForTimeout(Math.min(source.waitMs ?? 1_500, 1_500));
-      const body = await page.locator('body').innerText();
+      let body = await page.locator('body').innerText();
+      const deadline = Date.now() + 3 * waitMs;
+      while (NOT_LOADED.test(cutSection(body, source.section) ?? '') && Date.now() < deadline) {
+        await page.waitForTimeout(500);
+        body = await page.locator('body').innerText();
+      }
       if (isChallenge(await page.title(), body)) throw new UnreadablePage('bot check instead of the page');
       const text = cutSection(body, source.section);
       if (text === null) throw new UnreadablePage(`pricing section not found in view "${view.name}"; the page layout changed`);
+      // Read as it is, the page would look as if the price had been removed.
+      if (NOT_LOADED.test(text)) throw new UnreadablePage(`prices did not load in view "${view.name}"`);
       if (!/\d/.test(text)) throw new UnreadablePage(`no numbers in view "${view.name}"`);
       // A switch that changes nothing would put the wrong prices under this view's name.
       if (acted && text === previous) throw new UnreadablePage(`opening view "${view.name}" changed nothing`);

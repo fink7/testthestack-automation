@@ -54,6 +54,14 @@ test('a billing switch that changes nothing is an error, not a price', async () 
   await assert.rejects(readPage(browser, s), /changed nothing/);
 });
 
+test('a price that loads late is waited for; one that never loads is not reported as gone', async () => {
+  const loading = '<h1>Plans</h1><p>Starter</p><p id="p">--</p><p>2 seats</p><p>Questions</p>';
+  html = `${loading}<script>setTimeout(() => { p.textContent = '$20/mo'; }, 600)</script>`;
+  assert.match(await readPage(browser, { ...source, waitMs: 300 }), /\$20\/mo/);
+  html = loading;
+  await assert.rejects(readPage(browser, source), /prices did not load/);
+});
+
 const count = async (table: string) => Number((await db.query(`SELECT count(*) FROM ${table}`)).rows[0].count);
 
 before(async () => {
@@ -125,6 +133,25 @@ test('a price that goes back is dismissed', async () => {
   await check('2026-01-02');
   html = pricing('$20');
   assert.deepEqual((await check('2026-01-03')).changes, []);
+  assert.equal((await db.query('SELECT state FROM changes')).rows[0].state, 'dismissed');
+});
+
+test('a page that switches currency raises no change, and settles the one already open', async () => {
+  await check('2026-01-01');
+  await approveLatest(db, 'fake');
+  html = pricing('€20');
+  const euros: Extractor = async (s, t) => {
+    const e = await fakeClaude(s, t.replace('€', '$'));
+    return { ...e, prices: e.prices!.map((p) => ({ ...p, currency: 'EUR' as const, quote: p.quote!.replace('$', '€') })) };
+  };
+  assert.equal((await check('2026-01-02', { extract: euros })).changes[0]?.reason, 'different currency');
+  source.anyCurrency = true;
+  try {
+    const r = await check('2026-01-03', { extract: euros });
+    assert.deepEqual([r.outcome, r.changes], ['ok', []]);
+  } finally {
+    delete source.anyCurrency;
+  }
   assert.equal((await db.query('SELECT state FROM changes')).rows[0].state, 'dismissed');
 });
 

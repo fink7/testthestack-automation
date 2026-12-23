@@ -21,7 +21,7 @@ export interface DailyResult {
 
 /** Network trouble and server errors are worth another try; a bot check or a changed layout is not. */
 export const isTransient = (e: unknown) =>
-  !(e instanceof UnreadablePage) || /HTTP 5\d\d|no response|robots\.txt: unavailable/.test((e as Error).message);
+  !(e instanceof UnreadablePage) || /HTTP 5\d\d|no response|robots\.txt: unavailable|prices did not load/.test((e as Error).message);
 
 export async function withRetries<T>(fn: () => Promise<T>, attempts = 3, delayMs = 5_000): Promise<T> {
   for (let i = 1; ; i++) {

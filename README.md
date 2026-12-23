@@ -92,7 +92,7 @@ Monthly cost and time from a real price change to a published fix will be added 
 
 ## How a check works
 
-1. Playwright reads the pricing section in every billing view. A bot check, an HTTP error, a changed layout or a billing switch that changes nothing is reported as "needs review", never as "no change".
+1. Playwright reads the pricing section in every billing view. A bot check, an HTTP error, a changed layout, prices that never load or a billing switch that changes nothing is reported as "needs review", never as "no change".
 2. If the text is the same as last time, the stored reading is reused and Claude is not called.
 3. Otherwise Claude finds the watched prices and returns JSON with a word-for-word quote for each one. It has no tools and cannot do anything else.
 4. Plain code checks the evidence: the quote must be on the page, in the right billing view, name the plan and contain that exact amount.

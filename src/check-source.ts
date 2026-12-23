@@ -95,7 +95,7 @@ async function compare(source: Source, result: CheckResult, { db, today }: Deps)
         if (reading.status === 'found') result.unapproved.push(reading.key);
         continue;
       }
-      const d = diff(old, reading);
+      const d = diff(old, reading, source.anyCurrency);
       // An open change that the page no longer shows was a short test or a misreading.
       // If it already has a pull request, that request is now out of date: the daily run closes it.
       await client.query(
