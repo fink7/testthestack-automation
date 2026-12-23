@@ -139,7 +139,7 @@ test('a price that goes back is dismissed', async () => {
 test('a page that switches currency raises no change, and settles the one already open', async () => {
   await check('2026-01-01');
   await approveLatest(db, 'fake');
-  html = pricing('€20');
+  html = pricing('&euro;20'); // the test page declares no charset, so a raw € would be misread
   const euros: Extractor = async (s, t) => {
     const e = await fakeClaude(s, t.replace('€', '$'));
     return { ...e, prices: e.prices!.map((p) => ({ ...p, currency: 'EUR' as const, quote: p.quote!.replace('$', '€') })) };
