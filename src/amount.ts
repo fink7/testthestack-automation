@@ -13,8 +13,8 @@ export function containsAmount(text: string, amount: number, currency: string): 
   return new RegExp(`${symbol} ?${value}(?![.,]?\\d)|(?<![\\d.,])${value} ?${symbol}`).test(normalize(text));
 }
 
-/** Same check for an amount written as "$9" or "€87.20"; other strings ("90%") are searched as they are. */
+/** Same check for an amount written as "$9", "$1,140" or "€87.20"; other strings ("90%") are searched as they are. */
 export function hasAmount(text: string, amount: string): boolean {
   const currency = { $: 'USD', '€': 'EUR' }[amount[0] ?? ''];
-  return currency ? containsAmount(text, Number(amount.slice(1)), currency) : normalize(text).includes(amount);
+  return currency ? containsAmount(text, Number(amount.slice(1).replace(/,/g, '')), currency) : normalize(text).includes(amount);
 }

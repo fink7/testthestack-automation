@@ -45,6 +45,8 @@ test('amounts are matched exactly', () => {
   assert.equal(containsAmount('1200 subscribers', 1200, 'USD'), false);
   assert.equal(containsAmount('€25', 25, 'USD'), false);
   assert.equal(hasAmount('we keep 90% of it', '90%'), true);
+  assert.equal(hasAmount('$5,389 a year', '$5,389'), true);
+  assert.equal(hasAmount('$15,389 a year', '$5,389'), false);
 });
 
 test('a true price with evidence is accepted', () => {

@@ -73,6 +73,15 @@ test('a plain price edit passes', () => {
   assert.equal(check('mailbox-pricing.mdx#3', 'Starter costs $20/month', 'Starter costs $25/month'), null);
 });
 
+test('prices over 1,000 are found and may be edited too', () => {
+  const file: SiteFile = { path: TOOL.path, content: '{\n  "name": "Mailbox",\n  "plans": [\n    { "plan": "Pro", "yearly": "$1,140" }\n  ]\n}\n' };
+  const pro: PriceChange = { key: 'pro-yearly', plan: 'Pro', old: price('pro-yearly', 1140), now: price('pro-yearly', 1254) };
+  const [block] = findMentions([file], 'mailbox', 'Mailbox', ['$1,140'], ['Pro']);
+  assert.equal(block?.line, 4);
+  const edit = { blockId: block!.id, oldText: '"yearly": "$1,140"', newText: '"yearly": "$1,254"' };
+  assert.equal(checkEdit(edit, block, file, [pro], allowedNumbers([pro], [])), null);
+});
+
 test('a saving computed by code may be written; an invented one may not', () => {
   assert.equal(check('mailbox-pricing.mdx#16', '| $20/mo | $200/yr (save $40) |', '| $25/mo | $250/yr (save $50) |'), null);
   assert.match(check('mailbox-pricing.mdx#16', '| $20/mo | $200/yr (save $40) |', '| $25/mo | $250/yr (save $45) |')!, /45 is not on the pricing page/);
