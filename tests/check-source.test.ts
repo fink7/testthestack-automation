@@ -54,6 +54,12 @@ test('a billing switch that changes nothing is an error, not a price', async () 
   await assert.rejects(readPage(browser, s), /changed nothing/);
 });
 
+test('a view can read another part of the page than the rest', async () => {
+  html = '<h1>Plans</h1><p>Starter</p><p>$20/mo</p><p>Questions</p><h2>USD</h2><h3>Extra emails</h3><p>$8</p><h3>Logo</h3><p>$12</p>';
+  const text = await readPage(browser, { ...source, views: [{ name: 'plans' }, { name: 'extra', section: { start: ['USD', 'Extra emails'], end: 'Logo' } }] });
+  assert.equal(text, '=== VIEW: plans ===\nPlans\nStarter\n$20/mo\n\n=== VIEW: extra ===\nExtra emails\n$8');
+});
+
 test('a price that loads late is waited for; one that never loads is not reported as gone', async () => {
   const loading = '<h1>Plans</h1><p>Starter</p><p id="p">--</p><p>2 seats</p><p>Questions</p>';
   html = `${loading}<script>setTimeout(() => { p.textContent = '$20/mo'; }, 600)</script>`;

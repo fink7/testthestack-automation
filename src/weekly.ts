@@ -11,7 +11,7 @@ export interface WeeklyResult {
   prUrl?: string;
   headSha?: string;
   /** Sources no machine reads: the person checks them and updates the date by hand. */
-  manual: { tool: string; url: string; checkedOn: string }[];
+  manual: { tool: string; url: string; checkedOn: string; note?: string }[];
 }
 
 const TOOL = '_dates';
@@ -30,7 +30,7 @@ export async function weeklyDates(db: Pool, repo: SiteRepo): Promise<WeeklyResul
      GROUP BY r.tool`);
   const result: WeeklyResult = {
     updated: [],
-    manual: sources.filter((s) => s.mode === 'manual').map((s) => ({ tool: s.tool, url: s.url, checkedOn: checkedOn(s.tool) })),
+    manual: sources.filter((s) => s.mode === 'manual').map((s) => ({ tool: s.tool, url: s.url, checkedOn: checkedOn(s.tool), note: s.note })),
   };
   const changed: { path: string; content: string }[] = [];
   for (const { tool, day } of ok.rows) {

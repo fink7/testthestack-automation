@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Found } from '../src/diff.ts';
 import type { PriceChange } from '../src/guard.ts';
+import { prTitle } from '../src/proposals.ts';
 import { propose, type Proposer, type ProposerAnswer } from '../src/propose.ts';
 import type { SiteFile } from '../src/site-text.ts';
 
@@ -70,4 +71,9 @@ test('a promotion with the same amount is only reported', async () => {
   assert.equal(asked, false);
   assert.deepEqual(r.files, []);
   assert.match(r.manual[0]!.note, /Same amount/);
+});
+
+test('a pull request title stays within what GitHub accepts', () => {
+  assert.equal(prTitle('Mailbox', ['starter-monthly USD 20.00 → USD 25.00']), 'Mailbox price change: starter-monthly USD 20.00 → USD 25.00');
+  assert.equal(prTitle('Mailbox', Array(20).fill('starter-monthly USD 20.00 → USD 25.00')), 'Mailbox price change: 20 prices');
 });

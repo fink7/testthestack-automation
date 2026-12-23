@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { sha256 } from './page.ts';
 import type { Source, Watch } from './sources.ts';
+import { isReadByCode } from './by-code.ts';
 
 export const MODEL = 'claude-opus-5-5';
 export const EFFORT = 'medium';
@@ -52,14 +53,17 @@ export type Extractor = (source: Source, text: string) => Promise<Extraction>;
 
 const prompt = await readFile(new URL('../prompts/extract-prices.md', import.meta.url), 'utf8');
 
+/** The prices Claude is asked for; code reads or adds up the rest. */
+const askedOf = (source: Source) => (source.watch ?? []).filter((w) => !isReadByCode(w));
+
 /** Changes whenever the prompt, the model or the watch list does, so old readings are not reused by mistake. */
 export const configHash = (source: Source) =>
-  sha256(JSON.stringify([prompt, MODEL, EFFORT, source.watch, z.toJSONSchema(schemaFor(source.watch ?? []))]));
+  sha256(JSON.stringify([prompt, MODEL, EFFORT, source.watch, z.toJSONSchema(schemaFor(askedOf(source)))]));
 
 export const extractorFor = (model: string): Extractor => async (source, text) => {
   const rate = RATES[model];
   if (!rate) throw new Error(`No price list entry for ${model}`);
-  const watch = source.watch ?? [];
+  const watch = askedOf(source);
   const started = Date.now();
   // No fallback model on purpose: a refusal goes to a person, and every stored reading comes from the same model.
   const response = await new Anthropic().messages.parse({

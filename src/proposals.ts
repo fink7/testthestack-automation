@@ -34,6 +34,12 @@ async function readingsFor(db: Pool, tool: string): Promise<Map<string, Found>> 
 
 const branchName = (tool: string, date: string, id: string) => `price/${tool}-${date}-${id}`;
 
+/** GitHub refuses titles over 256 characters, and one new base price can move every tier of a plan at once. */
+export const prTitle = (toolName: string, changes: string[]) => {
+  const title = `${toolName} price change: ${changes.join('; ')}`;
+  return title.length <= 200 ? title : `${toolName} price change: ${changes.length} prices`;
+};
+
 export function prBody(source: Source, changes: OpenResult['changes'], proposal: Proposal): string {
   const lines = [
     `Price change on the official pricing page: ${source.url}`,
@@ -124,9 +130,9 @@ async function openOne(db: Pool, repo: SiteRepo, source: Source, proposer: Propo
     }
 
     const branch = branchName(tool, today, id);
-    const summary = result.changes.map((c) => `${c.key} ${c.oldValue} → ${c.newValue}`).join('; ');
-    const sha = await repo.commit(branch, base, proposal.files, `Update ${toolName} prices: ${summary}`);
-    const pr = await repo.openPr(branch, `${toolName} price change: ${summary}`, prBody(source, result.changes, proposal));
+    const summary = result.changes.map((c) => `${c.key} ${c.oldValue} → ${c.newValue}`);
+    const sha = await repo.commit(branch, base, proposal.files, `Update ${toolName} prices: ${summary.join('; ')}`);
+    const pr = await repo.openPr(branch, prTitle(toolName, summary), prBody(source, result.changes, proposal));
     await db.query(
       `UPDATE proposals SET state = 'open', branch = $2, pr_number = $3, pr_url = $4, head_sha = $5, edits = $6, manual = $7 WHERE id = $1`,
       [id, branch, pr.number, pr.url, sha, JSON.stringify(proposal.edits), JSON.stringify(proposal.manual)]);

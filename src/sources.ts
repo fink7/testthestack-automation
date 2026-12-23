@@ -15,7 +15,19 @@ export interface Watch {
   mustSay?: string;
   /** Words that prove the view is in the wrong state, e.g. "billed annually" in the monthly view. Checked by code, not sent to Claude. */
   viewMustNotSay?: string;
+  /** The price is in a Markdown table, so code reads it and Claude is not asked: the row that starts with `row`, under the heading `column`. */
+  cell?: { row: string; column: string };
+  /** The page shows only the extra to pay on top of this other price (Brevo: base plan + more emails). Code adds the two. */
+  plus?: string;
+  /** Not on the page: 12 payments of this other price, because articles quote the yearly total ("$69/mo billed yearly" is $828). */
+  twelveTimes?: string;
 }
+
+/**
+ * Lines between which the prices are. A list of start lines is a path, each line looked for after the one before:
+ * "### USD", then "#### Starter", because every currency has its own Starter.
+ */
+export interface Section { start: string | string[]; end: string }
 
 /** One state of the page. The actions are done in this order, on top of the state the previous view left. */
 export interface View {
@@ -28,6 +40,8 @@ export interface View {
   clickSelector?: string;
   /** A labelled field to type into. */
   fill?: { label: string; value: string };
+  /** Another part of the page than the source's own section. */
+  section?: Section;
 }
 
 export interface Source {
@@ -39,13 +53,15 @@ export interface Source {
   known: string[];
   /** manual = the site does not let us read it automatically; a person checks it. */
   mode: 'auto' | 'manual';
+  /** Which prices the person should look at on a manual source; shown in the Monday reminder. */
+  note?: string;
   /** Currency the page shows to us in Europe. Never converted. */
   currency: string | null;
   /** The page shows the same number in dollars on one visit and in euros on the next (Framer: $10, €10). Only the number counts. */
   anyCurrency?: boolean;
   views?: View[];
   /** Lines between which the prices are. Everything else (banners, menus, testimonials) is ignored. */
-  section?: { start: string; end: string };
+  section?: Section;
   watch?: Watch[];
   /** Time for client-side prices to load. A page that still shows "--" for a price then gets up to three times as long again. */
   waitMs?: number;

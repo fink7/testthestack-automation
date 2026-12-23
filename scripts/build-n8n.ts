@@ -72,12 +72,20 @@ const daily = workflow('ttsDailyCheck001', 'daily-price-check', [
 const r = $input.first().json;
 if (r.paused) return [{ json: { telegram: { text: '⏸ Price monitor is paused (PAUSED=1). Nothing was checked.' } } }];
 const out = [];
-const line = (s) => {
-  const changes = s.changes.map((c) => '   ' + c.key + ': ' + c.oldValue + ' → ' + c.newValue + ' [' + c.state + ']').join('\\n');
-  return (s.outcome === 'ok' ? '✓ ' : s.outcome === 'needs_review' ? '⚠️ ' : '✗ ') + s.tool + (s.detail ? ' – ' + s.detail : '') + (changes ? '\\n' + changes : '');
+// Telegram refuses texts over 4096 characters, and one new base price can move every tier of a plan at once.
+const fit = (items, room) => {
+  let n = 0;
+  for (let used = 0; n < items.length && (used += items[n].length + 1) <= room; n++);
+  return [...items.slice(0, n), ...(n < items.length ? ['… and ' + (items.length - n) + ' more'] : [])].join('\\n');
 };
 const quiet = r.sources.filter((s) => s.outcome === 'ok' && !s.changes.length).length;
 const loud = r.sources.filter((s) => s.outcome !== 'ok' || s.changes.length);
+const line = (s) => {
+  const room = Math.floor(3400 / loud.length);
+  const head = ((s.outcome === 'ok' ? '✓ ' : s.outcome === 'needs_review' ? '⚠️ ' : '✗ ') + s.tool + (s.detail ? ' – ' + s.detail : '')).slice(0, room);
+  const changes = fit(s.changes.map((c) => '   ' + c.key + ': ' + c.oldValue + ' → ' + c.newValue + ' [' + c.state + ']'), room - head.length);
+  return head + (changes ? '\\n' + changes : '');
+};
 out.push({ json: { telegram: {
   text: '📊 Prices ' + r.date + ': ' + quiet + ' of ' + r.sources.length + ' unchanged' + (loud.length ? '\\n\\n' + loud.map(line).join('\\n') : '')
     + (r.closed.length ? '\\n\\nClosed outdated pull requests: ' + r.closed.join(', ') : '')
@@ -85,21 +93,21 @@ out.push({ json: { telegram: {
   disable_web_page_preview: true,
 } } });
 for (const p of r.proposals) {
-  const changes = p.changes.map((c) => c.key + ': ' + c.oldValue + ' → ' + c.newValue + '\\n   “' + c.quote.slice(0, 120) + '”').join('\\n');
+  const changes = (room) => fit(p.changes.map((c) => c.key + ': ' + c.oldValue + ' → ' + c.newValue + '\\n   “' + c.quote.slice(0, 120) + '”'), room);
   const manual = p.manual.length ? '\\n\\n' + p.manual.length + ' places for you to update by hand (listed in the pull request).' : '';
   if (p.status === 'opened') out.push({ json: { telegram: {
-    text: '💲 ' + p.tool + ' #' + p.proposalId + '\\n' + changes + '\\n\\n' + p.edits + ' edits by code.' + manual
+    text: '💲 ' + p.tool + ' #' + p.proposalId + '\\n' + changes(3000) + '\\n\\n' + p.edits + ' edits by code.' + manual
       + '\\nOpen the pricing page in a private window before approving.\\n' + p.prUrl,
     reply_markup: keyboard(p.proposalId, p.headSha),
     disable_web_page_preview: true,
   } } });
   if (p.status === 'manual') out.push({ json: { telegram: {
-    text: '✍️ ' + p.tool + ': confirmed change, but nothing code may edit.\\n' + changes + '\\n\\n'
-      + p.manual.map((m) => '• ' + (m.path ? m.path.split('/').pop() + ':' + m.line + ' ' : '') + m.note).join('\\n').slice(0, 3000)
+    text: '✍️ ' + p.tool + ': confirmed change, but nothing code may edit.\\n' + changes(800) + '\\n\\n'
+      + p.manual.map((m) => '• ' + (m.path ? m.path.split('/').pop() + ':' + m.line + ' ' : '') + m.note).join('\\n').slice(0, 2800)
       + '\\n\\nUpdate by hand, then: npm run approve -- ' + p.tool,
   } } });
 }
-for (const e of r.errors) out.push({ json: { telegram: { text: '🚨 Error in ' + e.tool + ', step "' + e.step + '":\\n' + e.error } } });
+for (const e of r.errors) out.push({ json: { telegram: { text: '🚨 Error in ' + e.tool + ', step "' + e.step + '":\\n' + e.error.slice(0, 3500) } } });
 return out;`),
   telegram('Send to Telegram', 'sendMessage', [660, 0]),
 ], [...connect('Every day 07:00', 'Check all prices', 'Write messages', 'Send to Telegram'), ['Run now', 'Check all prices']]);
@@ -235,7 +243,7 @@ const weekly = workflow('ttsWeeklyDates01', 'weekly-dates', [
   worker('Update check dates', '/weekly-dates', [220, 0], undefined, 120_000),
   code('Write message', [440, 0], `${buttons}
 const r = $input.first().json;
-const manual = r.manual.map((m) => '• ' + m.tool + ' (last checked ' + (m.checkedOn || 'never') + '): ' + m.url).join('\\n');
+const manual = r.manual.map((m) => '• ' + m.tool + ' (last checked ' + (m.checkedOn || 'never') + '): ' + m.url + (m.note ? '\\n   ' + m.note : '')).join('\\n');
 const text = (r.updated.length
   ? '📅 Check dates: ' + r.updated.length + ' tools read with unchanged prices this week.\\n' + r.updated.map((u) => u.tool + ' ' + u.from + ' → ' + u.to).join('\\n') + '\\n' + r.prUrl
   : '📅 No check dates to update this week.' + (r.prUrl ? '\\nStill open: ' + r.prUrl : ''))

@@ -94,7 +94,7 @@ Monthly cost and time from a real price change to a published fix will be added 
 
 1. Playwright reads the pricing section in every billing view. A bot check, an HTTP error, a changed layout, prices that never load or a billing switch that changes nothing is reported as "needs review", never as "no change".
 2. If the text is the same as last time, the stored reading is reused and Claude is not called.
-3. Otherwise Claude finds the watched prices and returns JSON with a word-for-word quote for each one. It has no tools and cannot do anything else.
+3. Otherwise Claude finds the watched prices and returns JSON with a word-for-word quote for each one. It has no tools and cannot do anything else. Prices in a Markdown table are read by code, which also does the sums a page leaves to the reader: base price plus the extra for more emails (Brevo) and twelve monthly payments (beehiiv).
 4. Plain code checks the evidence: the quote must be on the page, in the right billing view, name the plan and contain that exact amount.
 5. The result is compared with the prices a person approved. A change is confirmed only when it is seen again on another day; a missing price, another currency or a jump over 50% goes to a person.
 
@@ -143,7 +143,7 @@ One thing learned: `n8n execute` on the command line does not reliably run the e
 
 **Approving is safe to repeat.** The button carries the commit SHA the message showed. The worker merges only that SHA (GitHub refuses if the branch moved), only with a green build, and holds a row lock, so a double click merges once. A pull request whose price changed again on the page is closed and cannot be approved. A rejected change is not proposed again; a different new price is.
 
-**Coverage.** `npm run coverage` lists amounts the articles attribute to a tool that no watched price explains. On 2026-12-15: 130, mostly higher tiers, checkout totals with VAT, and USD amounts on pages that show us EUR. The monitor watches 62 prices; widening the watch lists is ongoing work, and new articles register their prices as they are written.
+**Coverage.** `npm run coverage` lists amounts the articles attribute to a tool that no watched price explains. On 2026-12-15: 130, mostly higher tiers, checkout totals with VAT, and USD amounts on pages that show us EUR. The monitor watched 62 prices then; widening the watch lists is ongoing work, and new articles register their prices as they are written. The list now has every price the website's email cost calculator uses, except Kit's: Kit blocks the server, so the Monday reminder says which of its tiers to check by hand.
 
 **Running it locally:**
 

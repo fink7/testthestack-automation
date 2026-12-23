@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { openDb } from './db.ts';
 import type { Found } from './diff.ts';
 import type { Expected, EvalCase } from './eval-types.ts';
+import { isReadByCode } from './by-code.ts';
 import { loadSources } from './sources.ts';
 
 const db = await openDb();
@@ -17,7 +18,9 @@ for (const source of sources) {
   const approved = Object.fromEntries(rows.rows.map((r) => [r.key, r.reading]));
   const text = snapshot.rows[0]?.content;
   if (!text || source.watch!.some((w) => !approved[w.key])) throw new Error(`${source.tool}: not every price is approved`);
-  pages.set(source.tool, { id: `real-${source.tool}`, kind: 'real', tool: source.tool, watch: source.watch!, text, approved, expected: { ...approved } });
+  // The evaluation is about what Claude reads, so prices that code reads or adds up are left out.
+  const watch = source.watch!.filter((w) => !isReadByCode(w));
+  pages.set(source.tool, { id: `real-${source.tool}`, kind: 'real', tool: source.tool, watch, text, approved, expected: { ...approved } });
 }
 await db.end();
 

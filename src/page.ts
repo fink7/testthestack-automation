@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import type { Browser, Page } from 'playwright';
 import robotsParser from 'robots-parser';
-import type { Source, View } from './sources.ts';
+import type { Section, Source, View } from './sources.ts';
 
 const AGENT = 'TestTheStackPriceMonitor';
 const CHALLENGE = /just a moment|verify you are human|access denied|are you a robot|captcha|unusual traffic|attention required/i;
@@ -30,13 +30,17 @@ export async function robotsStatus(url: string): Promise<Robots> {
 
 const clean = (text: string) => text.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
 
-/** Keeps the lines from `start` up to `end`. Returns null if the page no longer has these lines. */
-export function cutSection(text: string, section?: { start: string; end: string }): string | null {
+/** Keeps the lines from `start` (its last line, if it is a path) up to `end`. Returns null if the page no longer has these lines. */
+export function cutSection(text: string, section?: Section): string | null {
   const lines = clean(text);
   if (!section) return lines.join('\n');
-  const from = lines.indexOf(section.start);
+  let from = -1;
+  for (const line of [section.start].flat()) {
+    from = lines.indexOf(line, from + 1);
+    if (from < 0) return null;
+  }
   const to = lines.indexOf(section.end, from + 1);
-  return from < 0 || to < 0 ? null : lines.slice(from, to).join('\n');
+  return to < 0 ? null : lines.slice(from, to).join('\n');
 }
 
 export const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -79,17 +83,18 @@ export async function readPage(browser: Browser, source: Source): Promise<string
 
     const parts: string[] = [];
     let previous = '';
-    for (const view of source.views ?? [{ name: 'default' }]) {
+    for (const view of source.views ?? [{ name: 'default' } as View]) {
+      const section = view.section ?? source.section;
       const acted = await act(page, view);
       if (acted) await page.waitForTimeout(Math.min(source.waitMs ?? 1_500, 1_500));
       let body = await page.locator('body').innerText();
       const deadline = Date.now() + 3 * waitMs;
-      while (NOT_LOADED.test(cutSection(body, source.section) ?? '') && Date.now() < deadline) {
+      while (NOT_LOADED.test(cutSection(body, section) ?? '') && Date.now() < deadline) {
         await page.waitForTimeout(500);
         body = await page.locator('body').innerText();
       }
       if (isChallenge(await page.title(), body)) throw new UnreadablePage('bot check instead of the page');
-      const text = cutSection(body, source.section);
+      const text = cutSection(body, section);
       if (text === null) throw new UnreadablePage(`pricing section not found in view "${view.name}"; the page layout changed`);
       // Read as it is, the page would look as if the price had been removed.
       if (NOT_LOADED.test(text)) throw new UnreadablePage(`prices did not load in view "${view.name}"`);

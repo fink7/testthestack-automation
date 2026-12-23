@@ -8,13 +8,13 @@ First run: December 14, 2026, from Slovenia, with headless Chromium (Playwright)
 |---|---|---|---|---|
 | ActiveCampaign | auto | USD | yes | shows "--" until the prices load; the reader waits for them (since 2026-12-23) |
 | Ahrefs | auto | EUR | EUR yes, USD not shown | |
-| beehiiv | auto | USD | yearly yes | monthly price needs a click on the billing toggle |
-| Brevo | auto | USD | yes | official `pricing.md`; it says "generated on 2026-09-29", so check its age on every run |
+| beehiiv | auto | USD | yearly yes | monthly price needs a click on the billing toggle; yearly billing shows only the price per month, so code multiplies it by 12 for the yearly total |
+| Brevo | auto | USD | yes | official `pricing.md`; it says "generated on 2026-09-29", so check its age on every run. Above 5,000 emails it gives only the extra on top of the base price, so code adds the two; on 2026-12-23 all 24 sums matched the price slider on brevo.com/pricing |
 | Framer | auto | USD | yes | showed EUR until 2026-12-14; since 2026-12-15 USD on some visits and EUR on others, always the same number, so only the number is compared (`anyCurrency`) |
 | Hostinger | auto | USD | yes | |
 | Jasper | auto | USD | yes | |
-| Kit | auto | USD | yearly yes | monthly price needs a click |
-| Mailchimp | auto | USD | entry price yes | official `?currency=USD`; higher tiers need the contact selector |
+| Kit | auto, since 2026-12-15 **manual** | USD | yearly yes | monthly price needs a click; blocks the server, see below |
+| Mailchimp | auto | USD | entry price yes | official `?currency=USD`; `/en/` keeps the server off the French page; higher tiers need the contact selector. From 5,001–10,000 contacts up the page leads with a 12-month offer; the price after it is watched under its own key (`…-regular`) |
 | MailerLite | auto | USD | yes | |
 | SE Ranking | auto | EUR | yes | |
 | Semrush | auto | EUR | EUR yes, USD not shown | |
@@ -27,6 +27,8 @@ First run: December 14, 2026, from Slovenia, with headless Chromium (Playwright)
 | Squarespace | **manual** | EUR | no | shows automated sessions different prices, see below |
 
 **From the server (2026-12-15).** Kit and Semrush were readable from a home connection but not from the VPS: Kit answers 403 to the datacenter IP (robots.txt included), Semrush shows a bot check. Both became **manual**; bot protection is not worked around. Mailchimp redirects the server to its French page (USD amounts unchanged) and SiteGround to de.siteground.com (same EUR amounts). 15 of 19 sources are automatic.
+
+**Kit, by hand.** The website's email cost calculator uses Kit Creator at 1,000, 3,000, 5,000 and 10,000 subscribers, monthly and yearly. No machine checks these eight prices: compare https://kit.com/pricing with `emailPlans` in the website's `kit.json` (the Monday reminder in Telegram says so too).
 
 ## Finding: a price can differ by visitor
 
